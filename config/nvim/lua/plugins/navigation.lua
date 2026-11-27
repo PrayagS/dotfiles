@@ -117,12 +117,18 @@ return {
 			scope = "git_branch",
 		},
 	},
+	-- Inside Rex only ($REX_SESSION set): overrides the smart-splits <C-hjkl>
+	-- maps below on VimEnter and hands off to Rex at the edge of Neovim's splits.
+	{ "paul-enz/vim-rex-navigator", lazy = false },
 	{
 		"mrjones2014/smart-splits.nvim",
+		enabled = false,
 		lazy = false,
 		init = function()
 			require("smart-splits").setup({
-				cursor_follows_swapped_bufs = true,
+				swap = {
+					move_cursor = true,
+				},
 			})
 			vim.keymap.set("n", "<leader>H", require("smart-splits").resize_left)
 			vim.keymap.set("n", "<leader>J", require("smart-splits").resize_down)
@@ -133,7 +139,7 @@ return {
 			vim.keymap.set("n", "<C-j>", require("smart-splits").move_cursor_down)
 			vim.keymap.set("n", "<C-k>", require("smart-splits").move_cursor_up)
 			vim.keymap.set("n", "<C-l>", require("smart-splits").move_cursor_right)
-			vim.keymap.set("n", "<C-\\>", require("smart-splits").move_cursor_previous)
+			-- vim.keymap.set("n", "<C-\\>", require("smart-splits").move_cursor_previous)
 			-- swapping buffers between windows
 			vim.keymap.set("n", "<leader>sh", require("smart-splits").swap_buf_left)
 			vim.keymap.set("n", "<leader>sj", require("smart-splits").swap_buf_down)

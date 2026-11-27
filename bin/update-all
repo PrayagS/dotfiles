@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+#
+# Run the system updates in a new Rex tab, one pane per job, so the interactive
+# ones (brew cu, mise upgrade -i, just update) can be answered side by side.
+# Jobs run through `zsh -c`, which reads .zshenv for PATH but not .zshrc: with
+# this .zshrc, every short-lived interactive zsh (`zsh -ic`) leaves an orphaned
+# zsh process behind after it exits. So the antidote pane loads antidote the way
+# .zshrc does, and the summary pane deletes the evalcache files itself instead
+# of calling _evalcache_clear.
+#
+# Panes run in parallel except where order matters:
+# - mise updates itself (installed by mise.run, not Homebrew) before upgrading
+#   tools, so the upgrade runs on the new release, then prunes versions that
+#   no tracked config uses.
+# - pi update (model catalogs, then every installed package), `just update`
+#   (which pulls git-managed extensions and runs pi update on them) and the
+#   ~/dev/pstack-pi sync share one pane, so they run in order.
+# - The summary pane waits for every other pane, prints each exit status, then
+#   clears evalcache so new shells pick up the upgraded tools' init scripts.
+#
+# Usage: update-all   (from a terminal inside Rex)
+
+set -euo pipefail
+
+session=${REX_SESSION:?update-all: run this from a terminal inside Rex}
+
+# rex wait prints "Error: exit status N" for a failed job; keep only the status.
+wait_cmd() { printf 'rex wait -s %q %q 2>/dev/null' "$session" "$1"; }
+
+# pane ANCHOR DIRECTION RATIO LABEL COMMAND: split ANCHOR, run COMMAND in the
+# new pane, and print the pane's block ID.
+pane() {
+  rex split -s "$session" -b "$1" --split="$2" --ratio "$3" --label "$4" \
+    --focus=false --keep-open --shell=none --json -- zsh -c "$5" |
+    jq -er '.block_ids[0]'
+}
+
+# Left column (60%): the interactive jobs. Right column: the rest.
+brew=$(
+  rex window new -s "$session" Updates --keep-open --shell=none --json -- \
+    zsh -c 'brew update; brew upgrade; brew cu --all; brew cleanup; brew dump' |
+    jq -er '.block_ids[0]'
+)
+rex block rename -s "$session" "$brew" brew >/dev/null
+
+# Same antidote setup as .zshrc.
+antidote=$(pane "$brew" right 40 antidote 'fpath=("$ZDOTDIR/.antidote/functions" $fpath)
+autoload -Uz antidote
+zstyle ":antidote:bundle" use-friendly-names yes
+zstyle ":antidote:*" zcompile yes
+antidote update -sb')
+mise=$(pane "$brew" below 67 mise 'mise self-update --yes && mise upgrade -i && mise prune --yes')
+pi=$(pane "$mise" below 50 pi 'pi update --models
+pi update --extensions
+cd ~/dev/pi-extensions && just update
+cd ~/dev/pstack-pi && aubr sync:pending')
+skills=$(pane "$antidote" below 75 skills 'skills update --global --yes')
+amp=$(pane "$skills" below 67 amp 'amp update')
+
+summary='echo "Waiting for all updates…"'
+for job in brew mise pi antidote skills amp; do
+  summary+="
+$(wait_cmd "${!job}") && echo '✓ $job' || echo \"✗ $job (exit \$?)\""
+done
+summary+='
+# What `yes | _evalcache_clear` does, at the ZSH_EVALCACHE_DIR .zshrc sets.
+rm -f -- "${XDG_CACHE_HOME:-$HOME/.cache}"/zsh/evalcache/init-*.{sh,zwc}(N)
+echo "✓ evalcache cleared"'
+pane "$amp" below 50 summary "$summary" >/dev/null
+
+rex focus -s "$session" "$brew" >/dev/null

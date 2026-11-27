@@ -12,6 +12,7 @@ email = "prayagsavsani@gmail.com"
 email = "prayag.savsani@blinkit.com"
 
 [ui]
+editor = ["nvim", "+$line"]
 default-command = "log"
 diff-instructions = false
 # diff-formatter = "delta"
@@ -37,6 +38,19 @@ edit-args = [
   "DiffEditor $left $right $output"
 ]
 
+[merge-tools.hunk-nvim-diffview]
+program = "sh"
+diff-invocation-mode = "dir"
+diff-do-chdir = false
+conflict-marker-style = "snapshot"
+diff-args = [
+  "-c",
+  'exec nvim --cmd "let g:auto_session_enabled = v:false" -c "HunkDiffView $1 $2" </dev/tty >/dev/tty',
+  "hunk-difftool",
+  "$left",
+  "$right",
+]
+
 [[--scope]]
 --when.commands = ["status"]
 [--scope.ui]
@@ -48,7 +62,7 @@ paginate = "never"
 pager = "delta"
 
 [git]
-sign-on-push = true
+# sign-on-push = true
 fetch = ["origin", "glob:upstream*"]
 abandon-unreachable-commits = true
 
@@ -60,6 +74,9 @@ auto-track-created-bookmarks = "*"
 behavior = "own"
 backend = "ssh"
 key = "~/.ssh/id_ed25519.pub"
+
+[revsets]
+git-sign-on-push = "~signed() & mine()"
 
 [snapshot]
 max-new-file-size = 52428800
@@ -73,13 +90,17 @@ draft_commit_description = '''
 concat(
   if(
     description.contains("Signed-off-by: " ++ author.name()),
-    description,
+    if(
+      description.trim_start().starts_with("Signed-off-by:"),
+      "\n\n" ++ description.trim_start(),
+      description,
+    ),
     if(
       description.contains("Co-authored-by:") || description.contains("Co-Authored-By:"),
       description
         .replace("Co-authored-by:", "Signed-off-by: " ++ author.name() ++ " <" ++ author.email() ++ ">\nCo-authored-by:")
         .replace("Co-Authored-By:", "Signed-off-by: " ++ author.name() ++ " <" ++ author.email() ++ ">\nCo-Authored-By:"),
-      description ++ "\nSigned-off-by: " ++ author.name() ++ " <" ++ author.email() ++ ">\n",
+      description.trim_end() ++ "\n\nSigned-off-by: " ++ author.name() ++ " <" ++ author.email() ++ ">\n",
     ),
   ),
   surround(

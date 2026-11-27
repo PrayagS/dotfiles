@@ -53,9 +53,7 @@ zstyle ':completion:*' rehash true
 # zstyle ':completion:*:descriptions' format '%U%F{cyan}%d%f%u'
 zstyle ':completion:*:descriptions' format '[%d]'
 
-# Enable LSCOLORS in completion menu
-export LS_COLORS="$(~/.local/share/mise/shims/vivid generate gruvbox-dark-soft)"
-zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+# LS_COLORS and completion list-colors follow the terminal theme: see theme.zsh
 zstyle ':completion:*:default' list-prompt '%S%M matches%s'
 
 # Group matches and describe.

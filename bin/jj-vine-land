@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# jj-vine-land — land stacked jj-vine PRs one at a time.
+# jj-vine-land — land stacked jj-vine PRs one at a time, or the whole stack.
 #
 # Usage:
-#   jj-vine-land [--dry-run|-n] [--status] [<revset>] [-- <extra gh pr merge args...>]
+#   jj-vine-land [--dry-run|-n] [--status] [--all|-a] [<revset>] [-- <extra gh pr merge args...>]
 
 set -euo pipefail
 
 # ── Colors ────────────────────────────────────────────────────────────────────
 bold=$'\e[1m'
-dim=$'\e[2m'
 reset=$'\e[0m'
 cyan=$'\e[36m'
 green=$'\e[32m'
@@ -19,7 +18,6 @@ info()    { echo "${cyan}${bold}==>${reset} $*"; }
 success() { echo "${green}${bold}✓${reset}  $*"; }
 step()    { echo "${yellow}${bold}→${reset}  $*"; }
 error()   { echo "${red}${bold}✗${reset}  $*" >&2; }
-divider() { echo "${dim}────────────────────────────────────────${reset}"; }
 
 # ── Spinner runner ─────────────────────────────────────────────────────────────
 frames='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
@@ -113,54 +111,28 @@ delete_remote_branch() {
   rm -f "$tmp"
 }
 
-show_stack() {
-  jj log --no-graph --reversed -r "$1" \
-    -T 'change_id.short() ++ "  " ++ local_bookmarks.map(|b| b.name()).join(",") ++ "  " ++ description.first_line() ++ "\n"'
-}
-
 show_remaining_prs() {
   local revs="$1"
+  local printed=false
 
   echo ""
-  divider
-  info "Remaining PRs"
   if [[ -z "$revs" ]]; then
     echo "None"
-    divider
     return
   fi
 
   while IFS= read -r rev; do
     [[ -z "$rev" ]] && continue
-    local bookmark
+    local bookmark line
     bookmark=$(bookmark_for "$rev" | sed '/^$/d' | head -1)
     if [[ -z "$bookmark" ]]; then
       echo "${rev:0:12}  no bookmark"
       continue
     fi
 
-    gh pr view -R "$repo" "$bookmark" \
-      --json number,title,url,headRefName,baseRefName,state,isDraft,mergeable \
-      --jq '"#\(.number) \(.url) - \(.title)"'
-  done <<< "$revs"
-  divider
-}
-
-show_status() {
-  local revs="$1"
-  local printed=false
-
-  info "Remaining PRs"
-  while IFS= read -r rev; do
-    [[ -z "$rev" ]] && continue
-    local bookmark
-    bookmark=$(bookmark_for "$rev" | sed '/^$/d' | head -1)
-    [[ -z "$bookmark" ]] && continue
-
-    local pr
-    pr=$(gh pr view -R "$repo" "$bookmark" --json state,url --jq 'select(.state == "OPEN") | .url')
-    if [[ -n "$pr" ]]; then
-      echo "$pr"
+    line=$(gh pr view -R "$repo" "$bookmark" --json number,url --jq '"PR #\(.number): \(.url)"' 2>/dev/null || true)
+    if [[ -n "$line" ]]; then
+      printf '%s\n' "$line"
       printed=true
     fi
   done <<< "$revs"
@@ -168,24 +140,156 @@ show_status() {
   $printed || echo "None"
 }
 
+show_status() {
+  local revs="$1"
+  local printed=false
+
+  while IFS= read -r rev; do
+    [[ -z "$rev" ]] && continue
+    local bookmark pr
+    bookmark=$(bookmark_for "$rev" | sed '/^$/d' | head -1)
+    [[ -z "$bookmark" ]] && continue
+
+    pr=$(gh pr view -R "$repo" "$bookmark" --json state,number,url --jq 'select(.state == "OPEN") | "PR #\(.number): \(.url)"')
+    if [[ -n "$pr" ]]; then
+      printf '%s\n' "$pr"
+      printed=true
+    fi
+  done <<< "$revs"
+
+  $printed || echo "None"
+}
+
+bookmark_for_rev() {
+  local rev="$1"
+  local short="${rev:0:12}"
+  local bookmarks bookmark_count
+  bookmarks=$(bookmark_for "$rev" | sed '/^$/d')
+  bookmark_count=$(echo "$bookmarks" | count_lines)
+  [[ "$bookmark_count" -eq 0 ]] && die "$short has no local bookmark. Create/sync PRs with: jj-vine-submit-stack '$revset'"
+  if [[ "$bookmark_count" -gt 1 ]]; then
+    error "$short has multiple local bookmarks; keep one before landing:"
+    echo "$bookmarks" >&2
+    exit 1
+  fi
+  echo "$bookmarks"
+}
+
+preflight_stack() {
+  local revs="$1"
+  while IFS= read -r rev; do
+    [[ -z "$rev" ]] && continue
+    local bookmark pr_url pr_number pr_state
+    bookmark=$(bookmark_for_rev "$rev")
+    pr_url=$(pr_field "$bookmark" url)
+    pr_number=$(pr_field "$bookmark" number)
+    pr_state=$(pr_field "$bookmark" state)
+    [[ "$pr_state" == "OPEN" || "$pr_state" == "MERGED" ]] || die "PR #$pr_number for $bookmark is $pr_state, not OPEN or MERGED: $pr_url"
+  done <<< "$revs"
+}
+
+# land_one <current_change_id> <rest_change_ids>
+land_one() {
+  local current="$1"
+  local rest="${2:-}"
+  local current_short="${current:0:12}"
+  local bookmark pr_url pr_number pr_state pr_title pr_head
+  local next rest_revset rest_count
+
+  bookmark=$(bookmark_for_rev "$current")
+  pr_url=$(pr_field "$bookmark" url)
+  pr_number=$(pr_field "$bookmark" number)
+  pr_state=$(pr_field "$bookmark" state)
+  pr_title=$(pr_field "$bookmark" title)
+  pr_head=$(pr_field "$bookmark" headRefName)
+  [[ "$pr_state" == "OPEN" || "$pr_state" == "MERGED" ]] || die "PR #$pr_number for $bookmark is $pr_state, not OPEN or MERGED: $pr_url"
+
+  echo ""
+  echo "${bookmark} ${pr_title}"
+
+  if $dry_run; then
+    if [[ "$pr_state" == "MERGED" ]]; then
+      step "skip merge; PR #$pr_number is already merged"
+    else
+      step "gh pr merge ${merge_args[*]} $pr_url"
+    fi
+    step "jj git fetch --tracked"
+  else
+    if [[ "$pr_state" == "MERGED" ]]; then
+      info "PR ${bold}#$pr_number${reset} is already merged; continuing cleanup"
+    else
+      run "merging #$pr_number ..." merge_pr "$repo" "$pr_number" "${merge_args[@]}"
+      success "Merged ${bold}#$pr_number${reset}"
+    fi
+
+    echo ""
+    run "fetching latest tracked bookmarks..." jj git fetch --tracked
+    success "Fetched latest"
+  fi
+
+  if [[ -n "$rest" ]]; then
+    next=$(echo "$rest" | sed -n '1p')
+    rest_revset="$next::@-"
+    rest_count=$(echo "$rest" | count_lines)
+
+    echo ""
+    if $dry_run; then
+      step "jj rebase -s ${next:0:12} -d trunk()"
+      step "jj-vine-submit-stack '$rest_revset'"
+    else
+      run "rebasing remaining stack onto trunk..." jj rebase -s "$next" -d 'trunk()'
+      success "Rebased ${bold}$rest_count${reset} remaining change(s)"
+
+      echo ""
+      run "syncing remaining PR stack..." jj-vine-submit-stack "$rest_revset"
+      success "Synced remaining PR stack"
+    fi
+  fi
+
+  echo ""
+  if $dry_run; then
+    step "delete remote branch $pr_head"
+    step "jj git fetch --tracked"
+    step "jj abandon $current_short"
+  else
+    run "deleting merged branch $pr_head ..." delete_remote_branch "$repo" "$pr_head"
+    success "Deleted merged branch ${bold}$pr_head${reset}"
+
+    echo ""
+    run "fetching deleted branch state..." jj git fetch --tracked
+    success "Fetched latest"
+
+    echo ""
+    if jj log --no-graph -r "$current" -T 'change_id' >/dev/null 2>&1; then
+      run "abandoning landed change $current_short ..." jj abandon "$current"
+      success "Abandoned ${bold}$current_short${reset}"
+    else
+      info "Landed change ${bold}$current_short${reset} is already gone locally"
+    fi
+  fi
+}
+
 usage() {
   echo "Usage:"
-  echo "  jj-vine-land [--dry-run|-n] [--status] [<revset>] [-- <extra gh pr merge args...>]"
+  echo "  jj-vine-land [--dry-run|-n] [--status] [--all|-a] [<revset>] [-- <extra gh pr merge args...>]"
   echo ""
   echo "Examples:"
   echo "  jj-vine-land"
+  echo "  jj-vine-land --all"
   echo "  jj-vine-land --status"
   echo "  jj-vine-land -n -- --subject 'custom squash title'"
 }
 
 dry_run=false
 status=false
+all=false
 separator_seen=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run|-n) dry_run=true; shift ;;
     --status) status=true; shift ;;
+    --all|-a) all=true; shift ;;
     --help|-h) usage; exit 0 ;;
     --) separator_seen=true; shift; break ;;
     -*) die "Unknown option: $1" ;;
@@ -222,103 +326,27 @@ if $status; then
   exit 0
 fi
 
-total=$(echo "$revs" | count_lines)
 $dry_run && echo "${yellow}${bold}DRY RUN${reset} — no changes will be made"
 
-divider
-info "Stack has ${bold}$total${reset} PR(s); landing next from ${bold}$revset${reset}"
-show_stack "$revset"
-divider
-
-current=$(echo "$revs" | sed -n '1p')
-rest=$(echo "$revs" | sed '1d')
-current_short="${current:0:12}"
-
-bookmarks=$(bookmark_for "$current" | sed '/^$/d')
-bookmark_count=$(echo "$bookmarks" | count_lines)
-[[ "$bookmark_count" -eq 0 ]] && die "$current_short has no local bookmark. Create/sync PRs with: jj-vine-submit-stack '$revset'"
-if [[ "$bookmark_count" -gt 1 ]]; then
-  error "$current_short has multiple local bookmarks; keep one before landing:"
-  echo "$bookmarks" >&2
-  exit 1
+if $all; then
+  preflight_stack "$revs"
 fi
 
-bookmark="$bookmarks"
-pr_url=$(pr_field "$bookmark" url)
-pr_number=$(pr_field "$bookmark" number)
-pr_state=$(pr_field "$bookmark" state)
-pr_title=$(pr_field "$bookmark" title)
-pr_head=$(pr_field "$bookmark" headRefName)
-[[ "$pr_state" == "OPEN" || "$pr_state" == "MERGED" ]] || die "PR #$pr_number for $bookmark is $pr_state, not OPEN or MERGED: $pr_url"
+remaining="$revs"
+landed=0
+while [[ -n "$remaining" ]]; do
+  current=$(echo "$remaining" | sed -n '1p')
+  rest=$(echo "$remaining" | sed '1d')
+  landed=$((landed + 1))
+  land_one "$current" "$rest"
+  remaining="$rest"
+  $all || break
+done
 
 echo ""
-divider
-info "Landing ${bold}#$pr_number${reset} from ${bold}$bookmark${reset}"
-echo "${dim}$pr_title${reset}"
-echo "${dim}$pr_url${reset}"
-divider
-
-if $dry_run; then
-  if [[ "$pr_state" == "MERGED" ]]; then
-    step "skip merge; PR #$pr_number is already merged"
-  else
-    step "gh pr merge ${merge_args[*]} $pr_url"
-  fi
-  step "jj git fetch --tracked"
+if [[ "$landed" -eq 1 ]]; then
+  success "Landed ${bold}1${reset} PR."
 else
-  if [[ "$pr_state" == "MERGED" ]]; then
-    info "PR ${bold}#$pr_number${reset} is already merged; continuing cleanup"
-  else
-    run "merging #$pr_number ..." merge_pr "$repo" "$pr_number" "${merge_args[@]}"
-    success "Merged ${bold}#$pr_number${reset}"
-  fi
-
-  echo ""
-  run "fetching latest tracked bookmarks..." jj git fetch --tracked
-  success "Fetched latest"
+  success "Landed ${bold}$landed${reset} PRs."
 fi
-
-if [[ -n "$rest" ]]; then
-  next=$(echo "$rest" | sed -n '1p')
-  rest_revset="$next::@-"
-  rest_count=$(echo "$rest" | count_lines)
-
-  echo ""
-  if $dry_run; then
-    step "jj rebase -s ${next:0:12} -d trunk()"
-    step "jj-vine-submit-stack '$rest_revset'"
-  else
-    run "rebasing remaining stack onto trunk..." jj rebase -s "$next" -d 'trunk()'
-    success "Rebased ${bold}$rest_count${reset} remaining change(s)"
-
-    echo ""
-    run "syncing remaining PR stack..." jj-vine-submit-stack "$rest_revset"
-    success "Synced remaining PR stack"
-  fi
-fi
-
-echo ""
-if $dry_run; then
-  step "delete remote branch $pr_head"
-  step "jj git fetch --tracked"
-  step "jj abandon $current_short"
-else
-  run "deleting merged branch $pr_head ..." delete_remote_branch "$repo" "$pr_head"
-  success "Deleted merged branch ${bold}$pr_head${reset}"
-
-  echo ""
-  run "fetching deleted branch state..." jj git fetch --tracked
-  success "Fetched latest"
-
-  echo ""
-  if jj log --no-graph -r "$current" -T 'change_id' >/dev/null 2>&1; then
-    run "abandoning landed change $current_short ..." jj abandon "$current"
-    success "Abandoned ${bold}$current_short${reset}"
-  else
-    info "Landed change ${bold}$current_short${reset} is already gone locally"
-  fi
-fi
-
-echo ""
-success "Landed ${bold}1${reset} PR."
-show_remaining_prs "$rest"
+show_remaining_prs "$remaining"

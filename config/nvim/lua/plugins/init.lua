@@ -46,6 +46,7 @@ return {
 			auto_restore = true,
 			git_use_branch_name = true,
 			git_auto_restore_on_branch_change = true,
+			save_and_restore_shada = true,
 			suppressed_dirs = {
 				"~/",
 			},
@@ -59,17 +60,4 @@ return {
 			-- log_level = "debug",
 		},
 	},
-	-- {
-	-- 	"olimorris/persisted.nvim",
-	-- 	lazy = false,
-	-- 	config = function()
-	-- 		require("persisted").setup({
-	-- 			use_git_branch = true,
-	-- 			autoload = true,
-	-- 			on_autoload_no_session = function()
-	-- 				return
-	-- 			end,
-	-- 		})
-	-- 	end,
-	-- },
 }

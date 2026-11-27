@@ -8,7 +8,11 @@
 
 [ui]
   flash_message_display_seconds = 2
-  theme = "base16-gruvbox-material-dark-hard"
+
+[ui.theme]
+  # jjui detects the terminal's appearance and switches live
+  dark = "base16-gruvbox-material-dark-hard"
+  light = "base16-gruvbox-material-light-hard"
 
 [[actions]]
 name = "copy bookmark"

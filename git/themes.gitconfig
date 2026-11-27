@@ -37,6 +37,29 @@
     commit-decoration-style = "#ebdbb2" box
     commit-style = "#f2e5bc" bold
 
+[delta "gruvbox-light-code-actions-preview"]
+    light = true
+    syntax-theme = gruvbox-light
+    file-decoration-style = none
+    file-style = omit
+    hunk-header-decoration-style = none
+    hunk-header-file-style = omit
+    hunk-header-line-number-style = omit
+    hunk-header-style = omit
+    line-numbers = false
+    tabs = 2
+    pager = less
+    inline-hint-style = syntax
+    minus-style = syntax "#f8e4c9"
+    minus-emph-style = syntax "#f0c8b0"
+    minus-non-emph-style = syntax auto
+    plus-style = syntax "#e4edc8"
+    plus-emph-style = syntax "#c8dca0"
+    plus-non-emph-style = syntax auto
+    whitespace-error-style = "#c14a4a" reverse
+    commit-decoration-style = "#654735" box
+    commit-style = "#4f3829" bold
+
 [delta "gruvbox-dark-code-actions-preview"]
     dark = true
     syntax-theme = gruvbox-dark

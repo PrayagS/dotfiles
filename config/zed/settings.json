@@ -22,17 +22,39 @@
     // },
   },
   "agent_servers": {
+    "pi-acp": {
+      "type": "registry"
+    },
+    "antigravity-acp": {
+      "default_config_options": {
+        "mode": "yolo",
+        "thinking_level": "low",
+        "model": "gemini-4-neon"
+      },
+      "type": "registry"
+    },
     "codex-acp": {
+      "default_config_options": {
+        "reasoning_effort": "medium",
+        "model": "gpt-6.2-sol",
+        "fast-mode": true
+      },
       "type": "registry",
     },
     "claude-acp": {
       "default_config_options": {
+        "mode": "auto",
+        "ultracode": false,
         "effort": "medium",
-        "model": "default",
+        "model": "opus",
       },
       "type": "registry",
     },
     "amp-acp": {
+      "default_config_options": {
+        "reasoning-effort": "minimal",
+        "amp-model": "openai/gpt-6.2-sol"
+      },
       "type": "registry",
     },
   },
@@ -344,12 +366,16 @@
     "show": "always",
   },
   "agent": {
+    "show_turn_stats": true,
+    "expand_terminal_card": false,
+    "threads_sidebar": {
+      "position": "left"
+    },
     "terminal_init_command": "pi -c",
     "limit_content_width": true,
     "flexible": false,
-    "use_modifier_to_send": false,
-    "thinking_display": "preview",
-    "sidebar_side": "left",
+    "use_modifier_to_send": true,
+    "thinking_display": "always_collapsed",
     "dock": "right",
     "default_profile": "write",
     "default_model": {
@@ -402,5 +428,8 @@
     "mode": "dark",
     "light": "Gruvbox Light Soft",
     "dark": "Melange Dark",
+  },
+  "context_servers": {
+    
   },
 }

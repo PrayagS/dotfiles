@@ -62,6 +62,7 @@
                         "product_id": 182,
                         "vendor_id": 5426
                     },
+                    "ignore": false,
                     "mouse_discard_horizontal_wheel": true,
                     "mouse_discard_vertical_wheel": true
                 },
@@ -71,8 +72,7 @@
                         "product_id": 183,
                         "vendor_id": 5426
                     },
-                    "ignore": false,
-                    "ignore_vendor_events": true
+                    "ignore": false
                 },
                 {
                     "identifiers": {

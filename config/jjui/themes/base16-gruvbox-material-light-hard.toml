@@ -1,0 +1,75 @@
+## tinted-jjui (https://github.com/vic/tinted-jjui)
+# Scheme name: Gruvbox Material Light, Hard
+# Scheme author: Mayush Kumar (https://github.com/MayushKumar), sainnhe (https://github.com/sainnhe/gruvbox-material-vscode)
+# Template author: Victor Borja <vborja@apache.org> (https://github.com/vic)
+# Light counterpart of base16-gruvbox-material-dark-hard.toml by PrayagS
+
+
+
+"text"      = { fg = "#654735" }
+"dimmed"    = { fg = "#928374", bg = "#f5edca" }
+"title"     = { fg = "#45707a", bold = true }
+"shortcut"  = { fg = "#945e80" }
+"matched"   = { fg = "#b47109" }
+"border"    = { fg = "#bdae93" }
+"selected"  = { bg = "#f2e5bc", fg = "#654735", bold = true }
+
+"source_marker" = { bold = true, italic = true, fg = "#f9f5d7", bg = "#4c7a5d" }
+"target_marker" = { bold = true, italic = true, fg = "#f9f5d7", bg = "#6c782e" }
+
+"status" = { bg = "#f2e5bc" }
+"status dimmed" = { fg = "#928374" }
+"status title" = { fg = "#f9f5d7", bg = "#45707a", bold = true }
+"status shortcut" = { fg = "#945e80" }
+
+"revset title" = { fg = "#45707a", bold = true }
+"revset text" = { fg = "#654735", bold = true }
+"revset completion text" = { fg = "#654735" }
+"revset completion matched" = { fg = "#b47109", bold = true }
+"revset completion dimmed" = { fg = "#a89984" }
+"revset completion selected" = { bg = "#e5d5ad", fg = "#654735" }
+
+"revisions" = { fg = "#654735" }
+"revisions selected" = { bg = "#ebdbb2"}
+"revisions dimmed" = { fg = "#a89984" }
+"revisions details selected" = { bg = "#e5d5ad" }
+"oplog selected" = { bold = true }
+
+"evolog" = { fg = "#654735" }
+"evolog selected" = { bg = "#ebdbb2", fg = "#654735", bold = true }
+
+"menu" = { bg = "#f5edca" }
+"menu title" = { fg = "#f9f5d7", bg = "#945e80", bold = true }
+"menu shortcut" = { fg = "#945e80" }
+"menu matched" = { fg = "#b47109", bold = true }
+"menu dimmed" = { fg = "#a89984" }
+"menu border" = { fg = "#d5c4a1" }
+"menu selected" = { bg = "#e5d5ad", fg = "#654735" }
+
+"help" = { bg = "#f5edca" }
+"help title" = { fg = "#6c782e", bold = true, underline = true }
+"help border" = { fg = "#d5c4a1" }
+"help dimmed" = { fg = "#7c6f64" }
+
+"preview" = { fg = "#654735", bg = "#f5edca" }
+
+"confirmation" = { bg = "#f3eac7" }
+"confirmation text" = { fg = "#45707a", bold = true }
+"confirmation dimmed" = { fg = "#a89984" }
+"confirmation border" = { fg = "#c14a4a", bold = true }
+"confirmation selected" = { bg = "#e5d5ad", fg = "#654735" }
+
+"undo" = { bg = "#f3eac7" }
+"undo confirmation dimmed" = { fg = "#a89984" }
+"undo confirmation selected" = { bg = "#e5d5ad", fg = "#654735" }
+
+"success" = { fg = "#6c782e", bold = true }
+"error" = { fg = "#c14a4a", bold = true }
+"revisions rebase source_marker" = { bold = true }
+"revisions rebase target_marker" = { bold = true }
+
+"details" = { fg = "#654735" }
+"details selected" = { bold = true }
+"completion" = { fg = "#654735" }
+"completion selected" = { bold = true }
+"rebase" = { bold = true }

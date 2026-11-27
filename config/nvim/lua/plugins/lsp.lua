@@ -170,17 +170,18 @@ return {
 			},
 		},
 	},
-	-- {
-	-- 	"Wansmer/symbol-usage.nvim",
-	-- 	event = "BufReadPre", -- need run before LspAttach if you use nvim 0.9. On 0.10 use 'LspAttach'
-	-- 	config = function()
-	-- 		require("symbol-usage").setup({
-	-- 			references = { enabled = true, include_declaration = true },
-	-- 			definition = { enabled = true },
-	-- 			implementation = { enabled = true },
-	-- 		})
-	-- 	end,
-	-- },
+	{
+		"Wansmer/symbol-usage.nvim",
+		enabled = false,
+		event = "BufReadPre", -- need run before LspAttach if you use nvim 0.9. On 0.10 use 'LspAttach'
+		config = function()
+			require("symbol-usage").setup({
+				references = { enabled = true, include_declaration = true },
+				definition = { enabled = true },
+				implementation = { enabled = true },
+			})
+		end,
+	},
 	{
 		"rachartier/tiny-code-action.nvim",
 		dependencies = {
@@ -189,65 +190,75 @@ return {
 		event = "LspAttach",
 		opts = {
 			backend = "delta",
-			backend_opts = {
-				delta = {
-					args = {
-						"--features=gruvbox-dark-code-actions-preview",
-					},
-				},
-			},
 			picker = {
 				"snacks",
 				opts = { layout = { preset = "dropdown" } },
 			},
 		},
+		config = function(_, opts)
+			local tca = require("tiny-code-action")
+			tca.setup(opts)
+			-- Delta features live in git/themes.gitconfig; follow 'background'.
+			local function set_delta_features()
+				tca.config.backend_opts.delta.args = {
+					"--features=gruvbox-" .. vim.o.background .. "-code-actions-preview",
+				}
+			end
+			set_delta_features()
+			vim.api.nvim_create_autocmd("OptionSet", {
+				group = vim.api.nvim_create_augroup("tiny_code_action_background", {}),
+				pattern = "background",
+				callback = set_delta_features,
+			})
+		end,
 	},
-	-- {
-	-- 	"rmagatti/goto-preview",
-	-- 	keys = {
-	-- 		{
-	-- 			"gpd",
-	-- 			function()
-	-- 				require("goto-preview").goto_preview_definition()
-	-- 			end,
-	-- 			desc = "",
-	-- 		},
-	-- 		{
-	-- 			"gpt",
-	-- 			function()
-	-- 				require("goto-preview").goto_preview_type_definition()
-	-- 			end,
-	-- 			desc = "",
-	-- 		},
-	-- 		{
-	-- 			"gpi",
-	-- 			function()
-	-- 				require("goto-preview").goto_preview_implementation()
-	-- 			end,
-	-- 			desc = "",
-	-- 		},
-	-- 		{
-	-- 			"gpD",
-	-- 			function()
-	-- 				require("goto-preview").goto_preview_declaration()
-	-- 			end,
-	-- 			desc = "",
-	-- 		},
-	-- 		{
-	-- 			"gP",
-	-- 			function()
-	-- 				require("goto-preview").close_all_win()
-	-- 			end,
-	-- 			desc = "",
-	-- 		},
-	-- 		{
-	-- 			"gpr",
-	-- 			function()
-	-- 				require("goto-preview").goto_preview_references()
-	-- 			end,
-	-- 			desc = "",
-	-- 		},
-	-- 	},
-	-- 	config = true,
-	-- },
+	{
+		"rmagatti/goto-preview",
+		enabled = false,
+		keys = {
+			{
+				"gpd",
+				function()
+					require("goto-preview").goto_preview_definition()
+				end,
+				desc = "",
+			},
+			{
+				"gpt",
+				function()
+					require("goto-preview").goto_preview_type_definition()
+				end,
+				desc = "",
+			},
+			{
+				"gpi",
+				function()
+					require("goto-preview").goto_preview_implementation()
+				end,
+				desc = "",
+			},
+			{
+				"gpD",
+				function()
+					require("goto-preview").goto_preview_declaration()
+				end,
+				desc = "",
+			},
+			{
+				"gP",
+				function()
+					require("goto-preview").close_all_win()
+				end,
+				desc = "",
+			},
+			{
+				"gpr",
+				function()
+					require("goto-preview").goto_preview_references()
+				end,
+				desc = "",
+			},
+		},
+		config = true,
+	},
 }

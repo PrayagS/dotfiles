@@ -6,7 +6,8 @@ mattmc3/ez-compinit
 /opt/homebrew/share/zsh/site-functions kind:fpath
 
 mafredri/zsh-async
-romkatv/powerlevel10k
+# conditional: is_job_control_shell is defined in .zshrc (Rex resume shells)
+romkatv/powerlevel10k conditional:is_job_control_shell
 
 ohmyzsh/ohmyzsh path:plugins/mise
 ohmyzsh/ohmyzsh path:lib/git.zsh

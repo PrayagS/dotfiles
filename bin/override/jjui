@@ -1,0 +1,33 @@
+#!/bin/sh
+# jjui with Rex Program Resume (OSC 7577): reports `jjui` + cwd for this pid,
+# then execs the real jjui in place, so the pid Rex checks is jjui itself.
+# Spec: https://www.superlogical.com/rex/docs/build/program-resume
+# Lives in bin/override, which zshrc puts ahead of mise's install dirs.
+
+real_jjui="$HOME/.local/share/mise/installs/github-idursun-jjui/latest/jjui"
+if [ ! -x "$real_jjui" ]; then
+	real_jjui=$(mise which jjui 2>/dev/null) || {
+		echo "jjui: binary not found" >&2
+		exit 127
+	}
+fi
+
+# Only bare `jjui` is reported: the Rex rule trusts that exact command, and
+# flags the process was started with would not match it.
+if [ -n "$OSC7577_TOKEN" ] && [ "$#" -eq 0 ]; then
+	token="$OSC7577_TOKEN"
+	pid="$$"
+	cwd_b64=$(printf '%s' "$PWD" | base64 | tr -d '\n')
+	(
+		# Give exec time to replace this shell, so Rex sees pid as jjui.
+		sleep 0.05
+		# argv: base64("jjui")
+		body=$(printf 'pid=%s:time=%s:argv=amp1aQ==:cwd=%s' "$pid" "$(date +%s)" "$cwd_b64")
+		mac=$(printf '%s:%s' "$body" "$token" | shasum -a 256 | cut -c1-64)
+		printf '\033]7577;%s:mac=%s\033\\' "$body" "$mac" >/dev/tty 2>/dev/null
+	) &
+fi
+
+# jj, editors and other children must not be able to replace this record.
+unset OSC7577_TOKEN
+exec "$real_jjui" "$@"

@@ -80,16 +80,19 @@ yabai -m rule --add label="Kap" app="^Kap$" title=".*" manage=off sub-layer=abov
 yabai -m rule --add label="glimpse" app="^glimpse$" title=".*" manage=off sub-layer=above
 yabai -m rule --add label="zathura" app="^zathura$" title=".*" manage=on
 yabai -m rule --add label="Crossover Apps" app=".*exe$" title=".*" manage=off sub-layer=above
+yabai -m rule --add label="Yab" app=".*Yab$" title="" manage=off sub-layer=above
 # yabai -m rule --add label="Codex Popup" app="^Codex$" title=".*" manage=off sticky=on sub-layer=above
 yabai -m signal --add app='^Ghostty$' event=window_created action='yabai -m space --layout bsp'
 yabai -m signal --add app='^Ghostty$' event=window_destroyed action='yabai -m space --layout bsp'
 
 create_space 1
-yabai -m rule --add app="Ghostty" space=1
+# yabai -m rule --add app="Ghostty" space=1
+yabai -m rule --add app="Rex Beta" space=1
 
 # 2 and 3 is for firefox
 create_space 2
 create_space 3
+yabai -m rule --add app="Firefox" space=2
 
 create_space 4
 yabai -m rule --add app="Slack" space=4
@@ -97,33 +100,36 @@ yabai -m rule --add app="Slack" space=4
 create_space 5
 yabai -m rule --add app="Google Chrome" space=5
 
+# create_space 6
+# yabai -m rule --add app="Zed Preview" space=6
+
+# create_space 6
+# yabai -m rule --add app="ChatGPT" space=7
+
 create_space 6
-yabai -m rule --add app="Zed Preview" space=6
+yabai -m rule --add app="Claude" space=6
 
 create_space 7
-yabai -m rule --add app="ChatGPT" space=7
+yabai -m rule --add app="Music" space=7
 
-create_space 8
-yabai -m rule --add app="Music" space=8
+# create_space 11
+# yabai -m rule --add app="Obsidian" space=9
 
-create_space 9
-yabai -m rule --add app="Obsidian" space=9
-
-create_space 10
-yabai -m rule --add app="Discord" space=10
+# create_space 10
+# yabai -m rule --add app="Discord" space=10
 
 yabai -m rule --apply
 
-# open -a Ghostty
-# # open -a Foxfire
+# # open -a Ghostty
+# open -a Rex\ Beta
+# "/Applications/Foxfire.app/Contents/MacOS/firefox" -P
 # open -a Slack
 # open -a Google\ Chrome
 # # open -a Zed\ Preview
-# open -a ChatGPT
-# # open -a Codex
+# # open -a ChatGPT
+# open -a Claude
 # # open -a Obsidian
 # open -a Music
-# # open -a Discord
 
 # Clean up empty spaces with no windows on them.
 # yabai -m signal --add event=space_changed action="sh ~/.config/yabai/clean_empty_spaces.sh"

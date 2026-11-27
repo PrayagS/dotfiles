@@ -56,13 +56,319 @@ shell_join() {
   printf '%q ' "$@"
 }
 
+# jj-vine submit draws with cursor controls and is silent when stdout is not a
+# TTY. Run it on a pty and capture the durable lines to a log. On success only
+# the PR list is shown; on failure the full log is printed.
+run_jj_vine_submit() {
+  local log rc
+  command -v python3 >/dev/null 2>&1 || die "python3 is required to format jj-vine submit output"
+  log=$(mktemp)
+  set +e
+  python3 - "$log" "${submit_cmd[@]}" << 'PY'
+import errno, os, pty, select, struct, sys, termios, fcntl, re
+
+log_path = sys.argv[1]
+cmd = sys.argv[2:]
+SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+STATUS = re.compile(
+    rf"^(?:[{SPINNER}]\s*)?(?:Planning submission|Preparing submission|Pushing bookmarks|Creating MRs|Updating MR descriptions|Creating and pushing bookmarks).*\.\.\.$"
+)
+def plain(frame: str) -> str:
+    text = ANSI.sub("", frame).replace("\x08", "")
+    text = " ".join(text.split())
+    text = re.sub(rf"\s+[{SPINNER}]\s+.*\.\.\.$", "", text)
+    text = re.sub(rf"\s+[{SPINNER}]$", "", text)
+    return text.strip()
+
+class Filter:
+    def __init__(self, log):
+        self.log = log
+        self.buf = b""
+
+    def feed(self, data: bytes) -> None:
+        self.buf += data
+        while True:
+            cr = self.buf.find(b"\r")
+            lf = self.buf.find(b"\n")
+            if cr < 0 and lf < 0:
+                return
+            idx = cr if lf < 0 or (cr >= 0 and cr < lf) else lf
+            frame = self.buf[:idx].decode("utf-8", "replace")
+            self.buf = self.buf[idx + 1 :]
+            self.handle(frame)
+
+    def finish(self) -> None:
+        if self.buf:
+            self.handle(self.buf.decode("utf-8", "replace"))
+            self.buf = b""
+
+    def handle(self, frame: str) -> None:
+        text = plain(frame)
+        if not text or STATUS.match(text) or re.fullmatch(rf"[{SPINNER}]", text):
+            return
+        if not re.search(r"[A-Za-z═]", text):
+            return
+        self.log.write(text + "\n")
+        self.log.flush()
+
+def child_code(status):
+    if os.WIFEXITED(status):
+        return os.WEXITSTATUS(status)
+    if os.WIFSIGNALED(status):
+        return 128 + os.WTERMSIG(status)
+    return 1
+
+replay = os.environ.get("JJ_VINE_FILTER_REPLAY")
+with open(log_path, "w", encoding="utf-8") as log:
+    filt = Filter(log)
+    if replay:
+        filt.feed(open(replay, "rb").read())
+        filt.finish()
+        sys.exit(0)
+
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 50, 240, 0, 0))
+    pid = os.fork()
+    if pid == 0:
+        os.dup2(slave, 0)
+        os.dup2(slave, 1)
+        os.dup2(slave, 2)
+        os.close(master)
+        os.close(slave)
+        os.environ["COLUMNS"] = "240"
+        os.environ["LINES"] = "50"
+        try:
+            os.execvp(cmd[0], cmd)
+        except OSError as exc:
+            sys.stderr.write(f"{exc}\n")
+            os._exit(127)
+    os.close(slave)
+    status = None
+    try:
+        while True:
+            if status is None:
+                done, waited = os.waitpid(pid, os.WNOHANG)
+                if done:
+                    status = waited
+            try:
+                readable, _, _ = select.select([master], [], [], 0.2)
+            except InterruptedError:
+                continue
+            if readable:
+                try:
+                    chunk = os.read(master, 4096)
+                except OSError as exc:
+                    if exc.errno == errno.EIO:
+                        break
+                    raise
+                if not chunk:
+                    break
+                filt.feed(chunk)
+            elif status is not None:
+                break
+        filt.finish()
+    finally:
+        os.close(master)
+    if status is None:
+        _, status = os.waitpid(pid, 0)
+    sys.exit(child_code(status))
+PY
+  rc=$?
+  set -e
+
+  if [[ $rc -ne 0 ]]; then
+    cat "$log" >&2
+    rm -f "$log"
+    exit "$rc"
+  fi
+
+  success "Submitted PR stack"
+  if [[ -s "$log" ]] && grep -qx 'Summary' "$log"; then
+    echo ""
+    if ! print_clean_pr_list "$revs" "$log"; then
+      error "Could not format the PR list; showing jj-vine summary"
+      print_raw_summary "$log"
+    fi
+  fi
+  rm -f "$log"
+}
+
+clean_pr_url() {
+  local url="${1%/edit}"
+  url="${url%%\?*}"
+  url="${url%/}"
+  while true; do
+    case "$url" in
+      *[,.]) url="${url%?}" ;;
+      *\)) url="${url%?}" ;;
+      *) break ;;
+    esac
+  done
+  printf '%s\n' "$url"
+}
+
+pr_number_from_url() {
+  local url
+  url=$(clean_pr_url "$1")
+  if [[ "$url" =~ /(pull|pulls|merge_requests|pullrequest|merge_request)/([0-9]+)$ ]]; then
+    printf '%s\n' "${BASH_REMATCH[2]}"
+    return 0
+  fi
+  return 1
+}
+
+github_repo() {
+  local repo_url repo
+  repo_url=$(jj git remote list | awk '$1 == "origin" { print $2; exit }')
+  [[ -n "$repo_url" ]] || return 1
+  repo=$(gh repo view "$repo_url" --json nameWithOwner --jq .nameWithOwner 2>/dev/null) || return 1
+  [[ -n "$repo" ]] || return 1
+  printf '%s\n' "$repo"
+}
+
+# Print one line per submitted bookmark: PR #<number>: <url>
+# Returns 0 when at least one PR is printed, 2 when lookup worked but found
+# none, and 1 when GitHub lookup itself failed.
+print_pr_list_from_github() {
+  local revs="$1"
+  local repo tsv bookmark line number url seen=" " printed=false
+  command -v gh >/dev/null 2>&1 || return 1
+  repo=$(github_repo) || return 1
+  tsv=$(gh pr list -R "$repo" --state open --limit 200 --json number,url,headRefName \
+    --jq '.[] | [.headRefName, (.number|tostring), .url] | @tsv' 2>/dev/null) || return 1
+
+  while IFS= read -r rev; do
+    [[ -z "$rev" ]] && continue
+    while IFS= read -r bookmark; do
+      [[ -z "$bookmark" ]] && continue
+      line=$(printf '%s\n' "$tsv" | awk -F '\t' -v b="$bookmark" '$1 == b { print $2 "\t" $3; exit }')
+      if [[ -z "$line" ]]; then
+        line=$(gh pr list -R "$repo" --head "$bookmark" --state all --limit 1 --json number,url \
+          --jq '.[0] | select(.number != null) | [(.number|tostring), .url] | @tsv' 2>/dev/null || true)
+      fi
+      [[ -z "$line" ]] && continue
+      number=${line%%$'\t'*}
+      url=${line#*$'\t'}
+      [[ -z "$number" || -z "$url" || "$url" == "$line" ]] && continue
+      case "$seen" in
+        *" $number "*) continue ;;
+      esac
+      seen+="$number "
+      printf 'PR #%s: %s\n' "$number" "$url"
+      printed=true
+    done < <(bookmarks_for "$rev" | sed '/^$/d')
+  done <<< "$revs"
+
+  if $printed; then
+    return 0
+  fi
+  return 2
+}
+
+# URLs whose number was truncated by wrapping are ignored when progress lines
+# already named the real MR id. Incomplete coverage fails closed.
+print_pr_list_from_log() {
+  local log="$1"
+  local line url number rest seen_ids=" " printed_ids=" "
+  local -a lines=()
+  local pre=true urls
+
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$line" == "Summary" || "$line" =~ ^═{8,}$ ]]; then
+      pre=false
+    fi
+    if $pre; then
+      rest="$line"
+      while [[ "$rest" =~ [#!]([0-9]+) ]]; do
+        seen_ids+="${BASH_REMATCH[1]} "
+        rest=${rest#*"${BASH_REMATCH[0]}"}
+      done
+    fi
+  done <"$log"
+
+  urls=$(grep -oE 'https?://[^[:space:]]+' "$log" || true)
+  [[ -n "$urls" ]] || return 1
+
+  while IFS= read -r url; do
+    [[ -z "$url" ]] && continue
+    url=$(clean_pr_url "$url")
+    number=$(pr_number_from_url "$url") || continue
+    if [[ "$seen_ids" != " " && "$seen_ids" != *" $number "* ]]; then
+      continue
+    fi
+    case "$printed_ids" in
+      *" $number "*) continue ;;
+    esac
+    printed_ids+="$number "
+    lines+=("PR #${number}: ${url}")
+  done <<< "$urls"
+
+  if [[ "$seen_ids" != " " ]]; then
+    for number in $seen_ids; do
+      case "$printed_ids" in
+        *" $number "*) ;;
+        *) return 1 ;;
+      esac
+    done
+  fi
+
+  ((${#lines[@]})) || return 1
+  printf '%s\n' "${lines[@]}"
+}
+
+print_clean_pr_list() {
+  local revs="$1" log="$2" status=0
+  print_pr_list_from_github "$revs" && return 0
+  status=$?
+  if print_pr_list_from_log "$log"; then
+    return 0
+  fi
+  [[ $status -eq 2 ]]
+}
+
+print_raw_summary() {
+  awk '
+    $0 == "Summary" || $0 ~ /^═{8,}$/ { in_summary = 1 }
+    in_summary { print }
+  ' "$1"
+}
+
 bookmarks_for() {
   jj log --no-graph -r "$1" -T 'local_bookmarks.map(|b| b.name()).join("\n")'
 }
 
+pr_title_for() {
+  local bookmark="$1"
+  local repo="$2"
+  local title=""
+  [[ -n "$bookmark" && -n "$repo" ]] || return 0
+  title=$(gh pr view -R "$repo" "$bookmark" --json title --jq .title 2>/dev/null || true)
+  printf '%s\n' "$title"
+}
+
 show_stack() {
-  jj log --no-graph --reversed -r "$1" \
-    -T 'change_id.short() ++ "  " ++ local_bookmarks.map(|b| b.name()).join(",") ++ "  " ++ description.first_line() ++ "\n"'
+  local revset="$1"
+  local rev bookmark bookmarks title desc repo=""
+  if command -v gh >/dev/null 2>&1; then
+    repo=$(github_repo 2>/dev/null || true)
+  fi
+
+  while IFS= read -r rev; do
+    [[ -z "$rev" ]] && continue
+    desc=$(jj log --no-graph -r "$rev" -T 'description.first_line()')
+    bookmarks=$(bookmarks_for "$rev" | sed '/^$/d')
+    if [[ -z "$bookmarks" ]]; then
+      echo "$desc"
+      continue
+    fi
+    while IFS= read -r bookmark; do
+      [[ -z "$bookmark" ]] && continue
+      title=$(pr_title_for "$bookmark" "$repo")
+      [[ -z "$title" ]] && title="$desc"
+      echo "${bookmark} ${title}"
+    done <<< "$bookmarks"
+  done < <(jj log --no-graph --reversed -r "$revset" -T 'change_id ++ "\n"')
 }
 
 push_revs_parallel() {
@@ -94,9 +400,7 @@ push_revs_parallel() {
   done <<< "$revs"
 
   for i in "${!pids[@]}"; do
-    if wait "${pids[$i]}"; then
-      success "${labels[$i]}"
-    else
+    if ! wait "${pids[$i]}"; then
       failed=true
       error "${labels[$i]}"
       cat "${tmps[$i]}" >&2
@@ -176,6 +480,5 @@ if $dry_run; then
   step "$(shell_join "${submit_cmd[@]}")"
 else
   info "Running $(shell_join "${submit_cmd[@]}")"
-  "${submit_cmd[@]}"
-  success "Submitted PR stack"
+  run_jj_vine_submit
 fi

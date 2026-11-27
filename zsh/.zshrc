@@ -21,7 +21,9 @@ alias zprofrc="ZPROFRC=1 zsh"
 ZSH_CONFIG_DIR="${ZDOTDIR:-${XDG_CONFIG_HOME:-$HOME/.config}/zsh}"
 ZSH_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zsh"
 ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-mkdir -p $ZSH_CONFIG_DIR $ZSH_DATA_DIR $ZSH_CACHE_DIR
+mkdir -p $ZSH_CONFIG_DIR $ZSH_DATA_DIR $ZSH_CACHE_DIR/completions
+# Oh My Zsh plugins (e.g. mise) write generated completions here
+fpath=($ZSH_CACHE_DIR/completions $fpath)
 
 source "${ZSH_CONFIG_DIR}/options.zsh"
 source "${ZSH_CONFIG_DIR}/bindkeys.zsh"
@@ -29,8 +31,11 @@ source "${ZSH_CONFIG_DIR}/history.zsh"
 source "${ZSH_CONFIG_DIR}/aliases.zsh"
 source "${ZSH_CONFIG_DIR}/functions.zsh"
 source "${ZSH_CONFIG_DIR}/completion.zsh"
+# After bindkeys.zsh, which defines zle-line-init directly
+source "${ZSH_CONFIG_DIR}/theme.zsh"
 
-source <(histdb init zsh)
+# Call the binary directly: the mise shim costs ~400ms per exec
+source <(~/.local/share/mise/installs/go-github-com-mattmc3-histdb/latest/bin/histdb init zsh)
 
 zstyle ':plugin:ez-compinit' 'use-cache' 'yes'
 
@@ -63,6 +68,12 @@ export ATUIN_NOBIND='true'
 export YSU_MESSAGE_POSITION='after'
 export YSU_IGNORED_ALIASES=("k")
 
+# Rex Program Resume starts `zsh -i +m -c <program>` only to launch the
+# program, then execs a normal shell. p10k switches job control on while it
+# starts its workers, which leaves that shell in a background process group,
+# so the resumed program is stopped by SIGTTIN. Skip p10k in such shells.
+function is_job_control_shell { [[ -o monitor ]] }
+
 # Lazy-load antidote from its functions directory.
 fpath=(${ZSH_CONFIG_DIR}/.antidote/functions $fpath)
 autoload -Uz antidote
@@ -74,6 +85,10 @@ fi
 
 # Source your static plugins file.
 source ${zsh_plugins}.zsh
+
+# Wrappers that must beat mise's tool dirs (e.g. jjui reporting Rex resume).
+# Added after the mise plugin; mise keeps later PATH edits in front.
+path=("$HOME/bin/override" $path)
 
 source "${ZSH_CONFIG_DIR}/themes/.p10k.zsh"
 
@@ -96,8 +111,8 @@ export CD_LS_COMMAND="l"
 eval "$(zsh-patina activate)"
 
 export ZSH_EVALCACHE_DIR="${ZSH_CACHE_DIR}/evalcache"
+
 _evalcache zoxide init zsh
-_evalcache atuin init zsh --disable-up-arrow
 _evalcache pitchfork activate zsh
 
 _lazy_load beans "beans completion zsh"
@@ -106,8 +121,10 @@ _lazy_load gh "gh completion -s zsh"
 _lazy_load rg "rg --generate complete-zsh"
 _lazy_load helm "helm completion zsh"
 _lazy_load workmux "workmux completions zsh"
-_lazy_load herdr "herdr completion zsh"
 _lazy_load amp "amp completions zsh"
 _lazy_load aube "aube completion zsh"
+_lazy_load rex "rex completion zsh"
+_lazy_load atuin "atuin gen-completions -s zsh"
 
 eval "$(jw shell init zsh)"
+

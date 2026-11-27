@@ -43,9 +43,6 @@ return {
 		event = "VeryLazy",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		config = function()
-			local config = vim.fn["gruvbox_material#get_configuration"]()
-			local palette =
-				vim.fn["gruvbox_material#get_palette"](config.background, config.foreground, config.colors_override)
 			--[[
 			{
 				aqua = { "#89b482", "108" },
@@ -122,43 +119,50 @@ return {
 			}
 			--]]
 
-			local updated_gruvbox_material_lualine_theme = {
-				normal = {
-					a = { bg = palette.bg_statusline2[1], fg = palette.fg1[1], gui = "bold" },
-					b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
-					c = { bg = palette.bg_statusline2[1], fg = palette.fg1[1], gui = "bold" },
-				},
-				insert = {
-					a = { bg = palette.bg_green[1], fg = palette.bg0[1], gui = "bold" },
-					b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
-					c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
-				},
-				visual = {
-					a = { bg = palette.bg_yellow[1], fg = palette.bg0[1], gui = "bold" },
-					b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
-					c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
-				},
-				replace = {
-					a = { bg = palette.bg_yellow[1], fg = palette.bg0[1], gui = "bold" },
-					b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
-					c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
-				},
-				command = {
-					a = { bg = palette.blue[1], fg = palette.bg0[1], gui = "bold" },
-					b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
-					c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
-				},
-				terminal = {
-					a = { bg = palette.purple[1], fg = palette.bg0[1], gui = "bold" },
-					b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
-					c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
-				},
-				inactive = {
-					a = { bg = palette.bg_statusline1[1], fg = palette.grey2[1] },
-					b = { bg = palette.bg_statusline1[1], fg = palette.grey2[1] },
-					c = { bg = palette.bg_statusline1[1], fg = palette.grey2[1] },
-				},
-			}
+			-- A function so lualine rebuilds it from the current palette whenever
+			-- 'background' changes (lualine re-runs setup on ColorScheme).
+			local updated_gruvbox_material_lualine_theme = function()
+				local config = vim.fn["gruvbox_material#get_configuration"]()
+				local palette =
+					vim.fn["gruvbox_material#get_palette"](config.background, config.foreground, config.colors_override)
+				return {
+					normal = {
+						a = { bg = palette.bg_statusline2[1], fg = palette.fg1[1], gui = "bold" },
+						b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
+						c = { bg = palette.bg_statusline2[1], fg = palette.fg1[1], gui = "bold" },
+					},
+					insert = {
+						a = { bg = palette.bg_green[1], fg = palette.bg0[1], gui = "bold" },
+						b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
+						c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
+					},
+					visual = {
+						a = { bg = palette.bg_yellow[1], fg = palette.bg0[1], gui = "bold" },
+						b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
+						c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
+					},
+					replace = {
+						a = { bg = palette.bg_yellow[1], fg = palette.bg0[1], gui = "bold" },
+						b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
+						c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
+					},
+					command = {
+						a = { bg = palette.blue[1], fg = palette.bg0[1], gui = "bold" },
+						b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
+						c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
+					},
+					terminal = {
+						a = { bg = palette.purple[1], fg = palette.bg0[1], gui = "bold" },
+						b = { bg = palette.bg_statusline3[1], fg = palette.fg1[1] },
+						c = { bg = palette.bg_statusline1[1], fg = palette.fg1[1] },
+					},
+					inactive = {
+						a = { bg = palette.bg_statusline1[1], fg = palette.grey2[1] },
+						b = { bg = palette.bg_statusline1[1], fg = palette.grey2[1] },
+						c = { bg = palette.bg_statusline1[1], fg = palette.grey2[1] },
+					},
+				}
+			end
 
 			local get_attached_linters = function()
 				if vim.tbl_get(require("lazy.core.config"), "plugins", "nvim-lint", "_", "loaded") then
@@ -465,28 +469,29 @@ return {
 			end
 		end,
 	},
-	-- {
-	-- 	"smjonas/live-command.nvim",
-	-- 	name = "live-command",
-	-- 	cmd = "Preview",
-	-- 	opts = {
-	-- 		enable_highlighting = true,
-	-- 		inline_highlighting = true,
-	-- 		hl_groups = {
-	-- 			insertion = "DiffAdd",
-	-- 			deletion = "DiffDelete",
-	-- 			change = "DiffChange",
-	-- 		},
-	-- 		commands = {
-	-- 			Norm = { cmd = "norm" },
-	-- 			G = { cmd = "g" },
-	-- 			D = { cmd = "d" },
-	-- 		},
-	-- 	},
-	-- 	config = function(_, opts)
-	-- 		require("live-command").setup(opts)
-	-- 	end,
-	-- },
+	{
+		"smjonas/live-command.nvim",
+		enabled = false,
+		name = "live-command",
+		cmd = "Preview",
+		opts = {
+			enable_highlighting = true,
+			inline_highlighting = true,
+			hl_groups = {
+				insertion = "DiffAdd",
+				deletion = "DiffDelete",
+				change = "DiffChange",
+			},
+			commands = {
+				Norm = { cmd = "norm" },
+				G = { cmd = "g" },
+				D = { cmd = "d" },
+			},
+		},
+		config = function(_, opts)
+			require("live-command").setup(opts)
+		end,
+	},
 	{
 		"yamatsum/nvim-cursorline",
 		event = "VeryLazy",
@@ -501,41 +506,43 @@ return {
 			},
 		},
 	},
-	-- {
-	-- 	"MagicDuck/grug-far.nvim",
-	-- 	keys = {
-	-- 		{
-	-- 			"<leader>rg",
-	-- 			"<cmd>GrugFar<cr>",
-	-- 			mode = { "n", "v" },
-	-- 			desc = "GrugFar",
-	-- 		},
-	-- 	},
-	-- 	config = function()
-	-- 		require("grug-far").setup({
-	-- 			engines = {
-	-- 				ripgrep = {
-	-- 					extraRgArgs = "--smart-case --follow --hidden --threads=32 --context=3 --heading --line-number",
-	-- 				},
-	-- 			},
-	-- 			transient = true,
-	-- 		})
-	-- 	end,
-	-- },
-	-- {
-	-- 	"cshuaimin/ssr.nvim",
-	-- 	keys = {
-	-- 		{
-	-- 			"<leader>sr",
-	-- 			"<cmd>lua require('ssr').open()<cr>",
-	-- 			mode = { "n", "x" },
-	-- 			desc = "structured search and replace (ssr)",
-	-- 		},
-	-- 	},
-	-- 	config = function()
-	-- 		require("ssr").setup()
-	-- 	end,
-	-- },
+	{
+		"MagicDuck/grug-far.nvim",
+		enabled = false,
+		keys = {
+			{
+				"<leader>rg",
+				"<cmd>GrugFar<cr>",
+				mode = { "n", "v" },
+				desc = "GrugFar",
+			},
+		},
+		config = function()
+			require("grug-far").setup({
+				engines = {
+					ripgrep = {
+						extraRgArgs = "--smart-case --follow --hidden --threads=32 --context=3 --heading --line-number",
+					},
+				},
+				transient = true,
+			})
+		end,
+	},
+	{
+		"cshuaimin/ssr.nvim",
+		enabled = false,
+		keys = {
+			{
+				"<leader>sr",
+				"<cmd>lua require('ssr').open()<cr>",
+				mode = { "n", "x" },
+				desc = "structured search and replace (ssr)",
+			},
+		},
+		config = function()
+			require("ssr").setup()
+		end,
+	},
 	{
 		"folke/todo-comments.nvim",
 		-- cmd = { "TodoTelescope", "TodoQuickFix", "TodoLocList" },
@@ -567,9 +574,14 @@ return {
 			heading = {
 				icons = {},
 				position = "inline",
+				width = "block",
 			},
 			quote = { repeat_linebreak = true },
-			pipe_table = { preset = "heavy" },
+			pipe_table = { preset = "round", cell = "trimmed", wrap = true },
+			bullet = { icons = { "", "" } },
+			anti_conceal = {
+				enabled = false,
+			},
 		},
 	},
 }
