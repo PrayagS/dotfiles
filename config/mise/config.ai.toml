@@ -1,0 +1,15 @@
+[tools]
+# AI / Agentic
+claude-code = "latest"
+"npm:@openai/codex" = "latest"
+"npm:tokscale" = "latest"
+"npm:ccstatusline" = "latest"
+"github:backnotprop/plannotator" = "latest"
+"github:plannotator/plannotator-tui" = "latest"
+"github:bellicose100xp/jiq" = "latest"
+"npm:parallel-web-cli" = { version = "latest", bun_args = "--trust" }
+"npm:@modelcontextprotocol/inspector" = "latest"
+"npm:@opencode/cli" = { version = "latest", bun_args = "--trust" }
+"npm:glimpseui" = "latest"
+"npm:skills" = "latest"
+"npm:@tobilu/qmd" = "latest"

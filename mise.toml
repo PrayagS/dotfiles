@@ -1,0 +1,27 @@
+# Cross-platform dotfiles bootstrap manifest.
+# For OS-specific setup, activate a module via `-E macos` / `-E linux`
+# (or set `env = ["macos"]` in `.miserc.local.toml` / `~/.config/mise/miserc.local.toml`).
+
+[dotfiles]
+"~/bin" = { source = "bin" }
+"~/.zshenv" = { source = ".zshenv" }
+"~/.config/zsh" = { source = "zsh" }
+"~/.config/git" = { source = "git" }
+"~/.config/nvim" = { source = "config/nvim" }
+"~/.config/zathura" = { source = "config/zathura" }
+"~/.config/rex" = { source = "config/rex" }
+"~/.config/atuin" = { source = "config/atuin" }
+"~/.config/bat" = { source = "config/bat" }
+"~/.config/lazygit" = { source = "config/lazygit" }
+"~/.config/ripgrep" = { source = "config/ripgrep" }
+"~/.config/yamllint" = { source = "config/yamllint" }
+"~/.config/helm" = { source = "config/helm" }
+"~/.config/gh" = { source = "config/gh" }
+"~/.config/aws/config" = { source = "config/aws/config" }
+"~/.config/mycli" = { source = "config/mycli" }
+"~/.config/jj/config.toml" = { source = "config/jj/config.toml" }
+"~/.config/jjui" = { source = "config/jjui" }
+"~/.config/zed/settings.json" = { source = "config/zed/settings.json" }
+"~/.config/zed/keymap.json" = { source = "config/zed/keymap.json" }
+"~/.config/mise" = { source = "config/mise" }
+"~/.config/ghostty" = { source = "config/ghostty" }

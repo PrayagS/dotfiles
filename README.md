@@ -24,3 +24,15 @@ multiplexer when needed.
 - https://youtu.be/ZZ5LpwO-An4
 - https://youtu.be/dQw4w9WgXcQ
 - https://youtu.be/tDacjrSCeq4
+
+## Installation
+
+This repository uses [mise](https://mise.jdx.dev/) for bootstrapping your development environment.
+
+```sh
+# Ensure mise is installed
+curl https://mise.jdx.dev/install.sh | sh
+
+# Bootstrap the environment
+mise bootstrap
+```

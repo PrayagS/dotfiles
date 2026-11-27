@@ -1,0 +1,15 @@
+[tools]
+# personal / media / writing
+yt-dlp = { version = "latest", rename_exe = "yt-dlp" }
+"github:ente/ente" = { version = "latest", version_prefix = "ente-cli-v", minimum_release_age = "0s" }
+"npm:@readwise/cli" = "latest"
+"github:Microck/kagi-cli" = "latest"
+typst = "latest"
+typstyle = "latest"
+"github:kavehtehrani/cloudflare-speed-cli" = "latest"
+"github:bschaatsbergen/cidr" = "latest"
+websocat = "latest"
+grpcurl = "latest"
+pint = "latest"
+"github:qu8n/mddog" = "latest"
+"npm:web-ext" = "latest"

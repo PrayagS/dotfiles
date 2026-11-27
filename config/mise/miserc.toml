@@ -1,0 +1,5 @@
+# Automatically loads platform configs (mise.macos.toml, mise.linux.toml, etc.)
+auto_env = true
+
+[env_sets]
+work-mac = ["dev", "infra", "ai", "personal"]

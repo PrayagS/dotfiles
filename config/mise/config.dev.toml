@@ -1,0 +1,27 @@
+[tools]
+# languages & LSPs
+lua-language-server = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+ruff = "latest"
+tinymist = "latest"
+helm-ls = "latest"
+golangci-lint = "latest"
+# yamllint needs Python >= 3.10; the global python is 3.9
+yamllint = { version = "latest", python = "3.13" }
+stylua = "latest"
+golines = "latest"
+shfmt = "latest"
+"github:astral-sh/ty" = "latest"
+tree-sitter = "latest"
+"npm:typescript" = "latest"
+"go:golang.org/x/tools/cmd/goimports" = "latest"
+biome = "latest"
+"github:nilskch/jj-lsp" = "latest"
+"npm:@vtsls/language-server" = "latest"
+"npm:yaml-language-server" = "latest"
+"github:laulauland/jj-hunk" = "latest"
+"github:EzraCerpac/jj-waltz" = "latest"
+"cargo:jj-vine" = "latest"
+"go:github.com/google/pprof" = "latest"
+"npm:fallow" = "latest"
+pitchfork = "latest"

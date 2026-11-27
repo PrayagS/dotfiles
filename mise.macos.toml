@@ -1,0 +1,241 @@
+# macOS machine module — enable with `mise -E macos bootstrap`
+# or set `env = ["macos"]` in `.miserc.local.toml`.
+
+[dotfiles]
+"~/.hushlogin" = { source = "macos/.hushlogin" }
+"~/.config/karabiner" = { source = "config/karabiner" }
+"~/.config/skhd" = { source = "config/skhd" }
+"~/.config/yabai" = { source = "config/yabai" }
+"~/.config/borders" = { source = "config/borders" }
+
+[bootstrap.files."/etc/pam.d/sudo_local"]
+content = """
+# TouchID for sudo (works inside tmux via pam-reattach)
+auth       optional       /opt/homebrew/lib/pam/pam_reattach.so
+auth       sufficient     pam_tid.so
+"""
+owner = "root"
+group = "wheel"
+mode = "0644"
+os = "macos"
+
+[bootstrap.settings.macos.keyboard]
+key_repeat = 1
+initial_key_repeat = 10
+press_and_hold = false
+
+[bootstrap.settings.macos.finder]
+show_all_files = true
+show_pathbar = true
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+ShowStatusBar = true
+_FXShowPosixPathInTitle = true
+_FXSortFoldersFirst = true
+FXEnableExtensionChangeWarning = false
+
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleShowAllExtensions = true
+AppleShowScrollBars = "Always"
+# https://github.com/zed-industries/zed/issues/33182
+NSAutoFillHeuristicControllerEnabled = false
+
+[bootstrap.settings.macos.defaults."com.apple.LaunchServices"]
+LSQuarantine = false
+
+[bootstrap.settings.macos.defaults."com.apple.BluetoothAudioAgent"]
+"Apple Bitpool Min (editable)" = 40
+
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
+DSDontWriteNetworkStores = true
+
+[bootstrap.packages]
+# Homebrew formulae
+"brew:bash" = { os = "macos" }
+"brew:beancount-language-server" = { os = "macos" }
+"brew:cf2tf" = { os = "macos" }
+"brew:chafa" = { os = "macos" }
+"brew:clang-format" = { os = "macos" }
+"brew:cloudflared" = { os = "macos" }
+"brew:cmark-gfm" = { os = "macos" }
+"brew:container" = { os = "macos" }
+"brew:coreutils" = { os = "macos" }
+"brew:croc" = { os = "macos" }
+"brew:curl" = { os = "macos" }
+"brew:deno" = { os = "macos" }
+"brew:docker" = { os = "macos" }
+"brew:docker-buildx" = { os = "macos" }
+"brew:docker-compose" = { os = "macos" }
+"brew:docker-credential-helper" = { os = "macos" }
+"brew:epubcheck" = { os = "macos" }
+"brew:espeak-ng" = { os = "macos" }
+"brew:exiftool" = { os = "macos" }
+"brew:ffmpeg" = { os = "macos" }
+"brew:findutils" = { os = "macos" }
+"brew:fpm" = { os = "macos" }
+"brew:gawk" = { os = "macos" }
+"brew:ghostscript" = { os = "macos" }
+"brew:gifski" = { os = "macos" }
+"brew:gnu-sed" = { os = "macos" }
+"brew:gnu-time" = { os = "macos" }
+"brew:gnupg" = { os = "macos" }
+"brew:go" = { os = "macos" }
+"brew:grc" = { os = "macos" }
+"brew:grep" = { os = "macos" }
+"brew:hey" = { os = "macos" }
+"brew:homebrew-zathura/zathura/zathura-pdf-mupdf" = { os = "macos" }
+"brew:imagemagick" = { os = "macos" }
+"brew:isort" = { os = "macos" }
+"brew:jrnl" = { os = "macos" }
+"brew:kcat" = { os = "macos" }
+"brew:killswitch" = { os = "macos" }
+"brew:less" = { os = "macos" }
+"brew:lesspipe" = { os = "macos" }
+"brew:lftp" = { os = "macos" }
+"brew:libgit2" = { os = "macos" }
+"brew:linkerd" = { os = "macos" }
+"brew:llama.cpp" = { os = "macos" }
+"brew:mactop" = { os = "macos" }
+"brew:mas" = { os = "macos" }
+"brew:mole" = { os = "macos" }
+"brew:mosh" = { os = "macos" }
+"brew:nmap" = { os = "macos" }
+"brew:numpy" = { os = "macos" }
+"brew:oha" = { os = "macos" }
+"brew:openjdk" = { os = "macos" }
+"brew:p7zip" = { os = "macos" }
+"brew:pam-reattach" = { os = "macos" }
+"brew:parallel" = { os = "macos" }
+"brew:pdf2image" = { os = "macos" }
+"brew:pgcli" = { os = "macos" }
+"brew:pinentry" = { os = "macos" }
+"brew:pipx" = { os = "macos" }
+"brew:pkgconf" = { os = "macos" }
+"brew:pnpm" = { os = "macos" }
+"brew:poetry" = { os = "macos" }
+"brew:postgresql@16" = { os = "macos" }
+"brew:protobuf" = { os = "macos" }
+"brew:protoc-gen-go" = { os = "macos" }
+"brew:protoc-gen-go-grpc" = { os = "macos" }
+"brew:pup" = { os = "macos" }
+"brew:pv" = { os = "macos" }
+"brew:pyenv" = { os = "macos" }
+"brew:pyenv-virtualenv" = { os = "macos" }
+"brew:pypy3.12" = { os = "macos" }
+"brew:riff" = { os = "macos" }
+"brew:rsync" = { os = "macos" }
+"brew:sevenzip" = { os = "macos" }
+"brew:socat" = { os = "macos" }
+"brew:subversion" = { os = "macos" }
+"brew:telnet" = { os = "macos" }
+"brew:terminal-notifier" = { os = "macos" }
+"brew:tree" = { os = "macos" }
+"brew:ttyd" = { os = "macos" }
+"brew:vale" = { os = "macos" }
+"brew:watch" = { os = "macos" }
+"brew:weasyprint" = { os = "macos" }
+"brew:wget" = { os = "macos" }
+"brew:wimlib" = { os = "macos" }
+"brew:winetricks" = { os = "macos" }
+
+# Homebrew casks
+"brew-cask:1password-cli@beta" = { os = "macos", adopt = true }
+"brew-cask:1password@beta" = { os = "macos", adopt = true }
+"brew-cask:antigravity" = { os = "macos", adopt = true }
+"brew-cask:appcleaner" = { os = "macos", adopt = true }
+"brew-cask:balenaetcher" = { os = "macos", adopt = true }
+"brew-cask:calibre" = { os = "macos", adopt = true }
+"brew-cask:chatgpt" = { os = "macos", adopt = true }
+"brew-cask:claude" = { os = "macos", adopt = true }
+"brew-cask:cloudflare-warp" = { os = "macos", adopt = true }
+"brew-cask:codexbar" = { os = "macos", adopt = true }
+"brew-cask:cyberduck" = { os = "macos", adopt = true }
+"brew-cask:discord" = { os = "macos", adopt = true }
+"brew-cask:ente-auth" = { os = "macos", adopt = true }
+"brew-cask:firefox@beta" = { os = "macos", adopt = true }
+"brew-cask:ghostty" = { os = "macos", adopt = true }
+"brew-cask:google-chrome" = { os = "macos", adopt = true }
+"brew-cask:google-drive" = { os = "macos", adopt = true }
+"brew-cask:grok-bot" = { os = "macos", adopt = true }
+"brew-cask:iina" = { os = "macos", adopt = true }
+"brew-cask:jellyfin-media-player" = { os = "macos", adopt = true }
+"brew-cask:kap" = { os = "macos", adopt = true }
+"brew-cask:karabiner-elements" = { os = "macos", adopt = true }
+"brew-cask:linearmouse" = { os = "macos", adopt = true }
+"brew-cask:marta" = { os = "macos", adopt = true }
+"brew-cask:minecraft" = { os = "macos", adopt = true }
+"brew-cask:mullvad-vpn@beta" = { os = "macos", adopt = true }
+"brew-cask:neovide-app" = { os = "macos", adopt = true }
+"brew-cask:netnewswire@beta" = { os = "macos", adopt = true }
+"brew-cask:numi" = { os = "macos", adopt = true }
+"brew-cask:obsidian" = { os = "macos", adopt = true }
+"brew-cask:orbstack" = { os = "macos", adopt = true }
+"brew-cask:osu" = { os = "macos", adopt = true }
+"brew-cask:rar" = { os = "macos", adopt = true }
+"brew-cask:raycast" = { os = "macos", adopt = true }
+"brew-cask:rustdesk" = { os = "macos", adopt = true }
+"brew-cask:scroll-reverser" = { os = "macos", adopt = true }
+"brew-cask:shichizip" = { os = "macos", adopt = true }
+"brew-cask:shottr" = { os = "macos", adopt = true }
+"brew-cask:signal@beta" = { os = "macos", adopt = true }
+"brew-cask:slack@beta" = { os = "macos", adopt = true }
+"brew-cask:stats" = { os = "macos", adopt = true }
+"brew-cask:steam" = { os = "macos", adopt = true }
+"brew-cask:todoist-app" = { os = "macos", adopt = true }
+"brew-cask:vlc" = { os = "macos", adopt = true }
+"brew-cask:yaak" = { os = "macos", adopt = true }
+"brew-cask:zed@preview" = { os = "macos", adopt = true }
+"brew-cask:zoom" = { os = "macos", adopt = true }
+
+# Mac App Store apps
+"mas:1569813296" = { os = "macos" } # 1Password for Safari
+"mas:937984704" = { os = "macos" } # Amphetamine
+"mas:6502451661" = { os = "macos" } # Balatro
+"mas:6770527619" = { os = "macos" } # bIRC
+"mas:416482767" = { os = "macos" } # BombSquad
+"mas:1351639930" = { os = "macos" } # Gifski
+"mas:6444335028" = { os = "macos" } # Grila
+"mas:1544743900" = { os = "macos" } # Hush
+"mas:1622835804" = { os = "macos" } # Kagi for Safari
+"mas:409203825" = { os = "macos" } # Numbers
+"mas:6477445344" = { os = "macos" } # PowerWash Simulator
+"mas:1596283165" = { os = "macos" } # rcmd
+"mas:1640236961" = { os = "macos" } # Save to Reader
+"mas:1522267256" = { os = "macos" } # Shareful
+"mas:6745342698" = { os = "macos" } # uBlock Origin Lite
+"mas:6477287463" = { os = "macos" } # Unwatched
+"mas:1538245904" = { os = "macos" } # UTC Time
+"mas:1480933944" = { os = "macos" } # Vimari
+
+[tasks.bootstrap]
+description = "Run imperative macOS bootstrap steps (Firefox profile, custom brew args, HiDPI)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Symlink Firefox userChrome & user.js into the default profile
+if [[ -f "$HOME/Library/Application Support/Firefox/profiles.ini" ]]; then
+  profile="$(bin/get-default-firefox-profile.sh)"
+  if [[ -n "$profile" ]]; then
+    profile_dir="$HOME/Library/Application Support/Firefox/Profiles/$profile"
+    mkdir -p "$profile_dir/chrome"
+    ln -sfn "$PWD/firefox/chrome/"* "$profile_dir/chrome/"
+    ln -sfn "$PWD/firefox/user.js" "$profile_dir/user.js"
+  fi
+fi
+
+# 2. Homebrew formulae with custom build flags / --HEAD, and third-party tap casks
+# (third-party tap casks lack Homebrew JSON API metadata for brew-cask:)
+if command -v brew >/dev/null 2>&1; then
+  brew list --formula asmvik/formulae/yabai >/dev/null 2>&1 || brew install --HEAD asmvik/formulae/yabai
+  brew list --formula homebrew-zathura/zathura/zathura >/dev/null 2>&1 || brew install --with-synctex homebrew-zathura/zathura/zathura
+  brew list --cask calendr >/dev/null 2>&1 || brew install --cask pakerwreah/calendr/calendr
+  brew list --cask scrawl >/dev/null 2>&1 || brew install --cask kitlangton/tap/scrawl
+  brew list --cask skhd-zig >/dev/null 2>&1 || brew install --cask jackielii/tap/skhd-zig
+fi
+
+# 3. System-wide HiDPI display mode (requires sudo; guarded so it only prompts once)
+if [[ "$(defaults read /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled 2>/dev/null || echo 0)" != "1" ]]; then
+  sudo defaults write /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled -bool true
+fi
+"""

@@ -1,0 +1,20 @@
+# Linux desktop module — enable with `mise -E linux bootstrap`
+# or set `env = ["linux"]` in `.miserc.local.toml`.
+
+[dotfiles]
+"~/.local/share/fonts" = { source = "fonts" }
+"~/.xinitrc" = { source = ".xinitrc" }
+"~/.Xresources" = { source = ".Xresources" }
+"~/.zprofile" = { source = ".zprofile" }
+"~/.profile" = { source = ".profile" }
+"~/.config/dunst" = { source = "config/dunst" }
+"~/.config/espanso" = { source = "config/espanso" }
+"~/.config/glava" = { source = "config/glava" }
+"~/.config/i3" = { source = "config/i3" }
+"~/.config/polybar" = { source = "config/polybar" }
+"~/.config/rofi" = { source = "config/rofi" }
+"~/.config/redshift" = { source = "config/redshift" }
+"~/.config/spicetify" = { source = "config/spicetify" }
+"~/.config/sxhkd" = { source = "config/sxhkd" }
+"~/.config/sxiv" = { source = "config/sxiv" }
+"~/.config/picom.conf" = { source = "config/picom.conf" }

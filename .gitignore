@@ -51,3 +51,5 @@ firefox/chrome/utils
 firefox/chrome/resources
 firefox/Restore\ Firefox
 firefox/tab-stash-export*
+config/rex/ssh_config
+config/mise/miserc.local.toml
