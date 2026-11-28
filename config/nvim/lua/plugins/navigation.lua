@@ -117,9 +117,6 @@ return {
 			scope = "git_branch",
 		},
 	},
-	-- Inside Rex only ($REX_SESSION set): overrides the smart-splits <C-hjkl>
-	-- maps below on VimEnter and hands off to Rex at the edge of Neovim's splits.
-	{ "paul-enz/vim-rex-navigator", lazy = false },
 	{
 		"mrjones2014/smart-splits.nvim",
 		enabled = false,

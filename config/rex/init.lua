@@ -293,16 +293,31 @@ rex.action({
 -- Direct shortcuts
 rex.bind("cmd+k", "client.palette.toggle")
 
--- ctrl+h/j/k/l: vim-rex-navigator, loaded from the copy lazy.nvim manages so
--- both halves stay on one version. Neovim gets the key when it is in the
--- foreground; otherwise Rex moves pane focus. Guarded so a missing plugin only
--- loses these keys. Run `rex config reload` after updating the plugin.
+-- ctrl+h/j/k/l: seamless navigation between Neovim splits and Rex panes.
+-- Paired with config/nvim/lua/rex_navigator.lua. Neovim gets the key when
+-- it is in the foreground; otherwise Rex moves pane focus.
 do
-	local data_home = os.getenv("XDG_DATA_HOME") or (os.getenv("HOME") .. "/.local/share")
-	local path = data_home .. "/nvim/lazy/vim-rex-navigator/init.lua"
-	local ok, navigator = pcall(dofile, path)
-	if ok then
-		navigator.setup()
+	local vim_names = { vim = true, nvim = true, view = true, vimdiff = true }
+
+	local function in_vim()
+		local ok, proc = pcall(rex.block.call, "com.superlogical.terminal", "process")
+		local fg = ok and proc and proc.foreground
+		return fg ~= nil and (vim_names[fg.name] or vim_names[fg.argv0]) == true
+	end
+
+	for key, direction in pairs({
+		["ctrl+h"] = "left",
+		["ctrl+j"] = "down",
+		["ctrl+k"] = "up",
+		["ctrl+l"] = "right",
+	}) do
+		rex.bind(key, function(ctx)
+			if in_vim() then
+				return false
+			end
+			rex.call("session.focus_direction", { session_id = ctx.session_id, direction = direction })
+			return true
+		end)
 	end
 end
 
