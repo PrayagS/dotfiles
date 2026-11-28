@@ -32,10 +32,6 @@ export PATH=$HOME/.cargo/bin:$PATH
 export PATH=$HOME/.npm-global/bin:$PATH
 export PATH="$HOME/go/bin:$PATH"
 export PATH="$HOME/dev/go/bin:$PATH"
-export PATH="$HOME/Library/Python/3.8/bin:$PATH"
-export PATH="/opt/homebrew/bin:$PATH"
-export PATH="/opt/homebrew/sbin:$PATH"
-export PATH="/Applications/Visual Studio Code.app/Contents/Resources/app/bin:$PATH"
 export PATH="$HOME/.claude/local:$PATH"
 export PATH="$HOME/.local/share/cargo/bin:$PATH"
 export PATH="$HOME/.bun/bin:$PATH"
@@ -43,9 +39,24 @@ export PATH="$HOME/.bun/bin:$PATH"
 # Golang env vars
 export GOPATH="$HOME/dev/go"
 export GOBIN="$GOPATH/bin"
-export GOOS="darwin"
-export GOARCH="arm64"
 export GO111MODULE="on"
+
+# macOS-specific environment
+if [[ "$OSTYPE" == darwin* ]]; then
+  export PATH="$HOME/Library/Python/3.8/bin:$PATH"
+  export PATH="/opt/homebrew/bin:$PATH"
+  export PATH="/opt/homebrew/sbin:$PATH"
+  export PATH="/Applications/Visual Studio Code.app/Contents/Resources/app/bin:$PATH"
+  export GOOS="darwin"
+  export GOARCH="arm64"
+  export JAVA_HOME="/opt/homebrew/Cellar/openjdk/25.0.2/libexec/openjdk.jdk/Contents/Home"
+  export HOMEBREW_BUNDLE_FILE_GLOBAL="$HOME/dev/dotfiles/macos/Brewfile"
+  # brew dump: skip types the Brewfile doesn't track and that fail to list.
+  # VS Code: brew bundle would run ~/.local/bin/cursor, the Cursor agent CLI, not
+  # the IDE. Krew: brew strips KREW_ROOT, so krew falls back to an empty ~/.krew.
+  export HOMEBREW_BUNDLE_DUMP_NO_VSCODE=1
+  export HOMEBREW_BUNDLE_DUMP_NO_KREW=1
+fi
 
 # Defaults
 # Colours are added per terminal theme in theme.zsh (interactive shells)
@@ -55,8 +66,6 @@ export FZF_DEFAULT_OPTS=$FZF_DEFAULT_OPTS'
 '
 export KUBECONFIG="$HOME/.kubeconfig"
 export QT_QPA_PLATFORMTHEME="qt5ct"
-# export JAVA_HOME='/usr/lib/jvm/java-8-openjdk'
-export JAVA_HOME="/opt/homebrew/Cellar/openjdk/25.0.2/libexec/openjdk.jdk/Contents/Home"
 export EDITOR="nvim"
 # export PAGER="less"
 export PAGER="moor"
@@ -64,12 +73,6 @@ export MOOR="-quit-if-one-screen -statusbar=bold -style=gruvbox -wrap"
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/ripgreprc"
 export TERMINAL="alacritty"
 export LOLCOMMITS_DEVICE=/dev/video0
-export HOMEBREW_BUNDLE_FILE_GLOBAL="$HOME/dev/dotfiles/macos/Brewfile"
-# brew dump: skip types the Brewfile doesn't track and that fail to list.
-# VS Code: brew bundle would run ~/.local/bin/cursor, the Cursor agent CLI, not
-# the IDE. Krew: brew strips KREW_ROOT, so krew falls back to an empty ~/.krew.
-export HOMEBREW_BUNDLE_DUMP_NO_VSCODE=1
-export HOMEBREW_BUNDLE_DUMP_NO_KREW=1
 
 # Being a XDG Ninja
 export XDG_DATA_HOME="$HOME/.local/share"
@@ -107,10 +110,10 @@ export KREW_ROOT="$XDG_DATA_HOME/krew"
 export PARALLEL_HOME="$XDG_CONFIG_HOME/parallel"
 
 # source secrets
-source "$ZDOTDIR/.zshenv-secrets"
+[[ -f "$ZDOTDIR/.zshenv-secrets" ]] && source "$ZDOTDIR/.zshenv-secrets"
 
 # source org-wide .zshrc
-source "$HOME/.zshrc"
+[[ -f "$HOME/.zshrc" ]] && source "$HOME/.zshrc"
 
 # Start skhd/yabai
 # if pgrep -x "yabai" >/dev/null

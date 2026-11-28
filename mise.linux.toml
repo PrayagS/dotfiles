@@ -1,20 +1,116 @@
-# Linux desktop module — enable with `mise -E linux bootstrap`
-# or set `env = ["linux"]` in `.miserc.local.toml`.
+# Linux (CachyOS / Arch) machine module — auto-loaded on Linux via `auto_env = true`
+# or enabled explicitly with `mise -E linux bootstrap`.
 
 [dotfiles]
 "~/.local/share/fonts" = { source = "fonts" }
-"~/.xinitrc" = { source = ".xinitrc" }
-"~/.Xresources" = { source = ".Xresources" }
-"~/.zprofile" = { source = ".zprofile" }
-"~/.profile" = { source = ".profile" }
-"~/.config/dunst" = { source = "config/dunst" }
-"~/.config/espanso" = { source = "config/espanso" }
-"~/.config/glava" = { source = "config/glava" }
-"~/.config/i3" = { source = "config/i3" }
-"~/.config/polybar" = { source = "config/polybar" }
-"~/.config/rofi" = { source = "config/rofi" }
-"~/.config/redshift" = { source = "config/redshift" }
-"~/.config/spicetify" = { source = "config/spicetify" }
-"~/.config/sxhkd" = { source = "config/sxhkd" }
-"~/.config/sxiv" = { source = "config/sxiv" }
-"~/.config/picom.conf" = { source = "config/picom.conf" }
+
+[bootstrap.user]
+login_shell = "zsh"
+
+[bootstrap.files."/etc/ssh/sshd_config.d/99-hardening.conf"]
+os = "linux"
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["sshd"]
+content = """
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+"""
+
+[bootstrap.packages]
+# Core CLI & shell
+"pacman:base-devel" = { os = "linux" }
+"pacman:curl" = { os = "linux" }
+"pacman:git" = { os = "linux" }
+"pacman:gnupg" = { os = "linux" }
+"pacman:less" = { os = "linux" }
+"pacman:rsync" = { os = "linux" }
+"pacman:wget" = { os = "linux" }
+"pacman:wl-clipboard" = { os = "linux" }
+"pacman:zsh" = { os = "linux" }
+
+# Server & remote access
+"pacman:docker" = { os = "linux" }
+"pacman:docker-buildx" = { os = "linux" }
+"pacman:docker-compose" = { os = "linux" }
+"pacman:mosh" = { os = "linux" }
+"pacman:openssh" = { os = "linux" }
+"pacman:tailscale" = { os = "linux" }
+"pacman:tmux" = { os = "linux" }
+"pacman:ufw" = { os = "linux" }
+
+# Desktop apps (KDE Plasma Wayland)
+"pacman:firefox" = { os = "linux" }
+"pacman:ghostty" = { os = "linux" }
+
+# Linux desktop apps
+"aur:1password" = { os = "linux" }
+"aur:1password-cli" = { os = "linux" }
+"pacman:cloudflare-warp-bin" = { os = "linux" }
+"pacman:discord" = { os = "linux" }
+"aur:ente-auth-desktop-bin" = { os = "linux" }
+"aur:google-chrome" = { os = "linux" }
+"aur:mullvad-vpn-bin" = { os = "linux" }
+"pacman:neovide" = { os = "linux" }
+"pacman:obsidian" = { os = "linux" }
+"pacman:vlc" = { os = "linux" }
+"pacman:zed" = { os = "linux" }
+
+[bootstrap.services.sshd]
+state = "running"
+enabled = true
+
+[bootstrap.services.tailscaled]
+state = "running"
+enabled = true
+
+[bootstrap.services.docker]
+state = "running"
+enabled = true
+
+[bootstrap.linux.firewall]
+backend = "ufw"
+default_incoming = "deny"
+default_outgoing = "allow"
+
+[[bootstrap.linux.firewall.rules]]
+name = "ssh"
+port = 22
+protocol = "tcp"
+
+[[bootstrap.linux.firewall.rules]]
+name = "mosh"
+port = "60000-61000"
+protocol = "udp"
+
+[[bootstrap.linux.firewall.rules]]
+name = "tailscale"
+port = 41641
+protocol = "udp"
+
+[tasks.bootstrap]
+description = "Run imperative Linux bootstrap steps (antidote, docker group, font cache)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Install antidote (zsh plugin manager) if missing
+ANTIDOTE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.antidote"
+if [ ! -d "$ANTIDOTE_DIR" ]; then
+  git clone --depth=1 https://github.com/mattmc3/antidote.git "$ANTIDOTE_DIR"
+fi
+
+# 2. Add current user to docker group if not already a member
+if getent group docker >/dev/null 2>&1 && ! id -nG "$USER" | grep -qw docker; then
+  sudo usermod -aG docker "$USER"
+  echo "Added $USER to docker group (re-login required)"
+fi
+
+# 3. Refresh font cache
+if command -v fc-cache >/dev/null 2>&1; then
+  fc-cache -f
+fi
+"""

@@ -73,6 +73,7 @@ export YSU_IGNORED_ALIASES=("k")
 # starts its workers, which leaves that shell in a background process group,
 # so the resumed program is stopped by SIGTTIN. Skip p10k in such shells.
 function is_job_control_shell { [[ -o monitor ]] }
+function is_macos { [[ "$OSTYPE" == darwin* ]] }
 
 # Lazy-load antidote from its functions directory.
 fpath=(${ZSH_CONFIG_DIR}/.antidote/functions $fpath)
@@ -113,7 +114,7 @@ eval "$(zsh-patina activate)"
 export ZSH_EVALCACHE_DIR="${ZSH_CACHE_DIR}/evalcache"
 
 _evalcache zoxide init zsh
-_evalcache pitchfork activate zsh
+(( $+commands[pitchfork] )) && _evalcache pitchfork activate zsh
 
 _lazy_load beans "beans completion zsh"
 _lazy_load jj "COMPLETE=zsh jj"
@@ -126,5 +127,5 @@ _lazy_load aube "aube completion zsh"
 _lazy_load rex "rex completion zsh"
 _lazy_load atuin "atuin gen-completions -s zsh"
 
-eval "$(jw shell init zsh)"
+(( $+commands[jw] )) && eval "$(jw shell init zsh)"
 

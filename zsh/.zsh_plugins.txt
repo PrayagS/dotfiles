@@ -3,7 +3,7 @@
 mattmc3/ez-compinit
 # getantidote/use-omz
 
-/opt/homebrew/share/zsh/site-functions kind:fpath
+/opt/homebrew/share/zsh/site-functions kind:fpath conditional:is_macos
 
 mafredri/zsh-async
 # conditional: is_job_control_shell is defined in .zshrc (Rex resume shells)

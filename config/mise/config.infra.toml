@@ -15,7 +15,7 @@ s5cmd = "latest"
 crane = "latest"
 tfenv = "latest"
 "github:prometheus/prometheus" = { version = "latest", filter_bins = "promtool" }
-"github:grafana/loki" = { version = "latest", asset_pattern = "logcli-darwin-arm64.zip", bin = "logcli" }
+# "github:grafana/loki" = { version = "latest", asset_pattern = "logcli-darwin-arm64.zip", bin = "logcli" }
 "github:grafana/mcp-grafana" = "latest"
 argocd = "3.1.8"
 "cargo:https://github.com/tfcace/tkmp" = "latest"

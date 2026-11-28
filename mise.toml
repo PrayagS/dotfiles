@@ -17,7 +17,6 @@
 "~/.config/yamllint" = { source = "config/yamllint" }
 "~/.config/helm" = { source = "config/helm" }
 "~/.config/gh" = { source = "config/gh" }
-"~/.config/aws/config" = { source = "config/aws/config" }
 "~/.config/mycli" = { source = "config/mycli" }
 "~/.config/jj/config.toml" = { source = "config/jj/config.toml" }
 "~/.config/jjui" = { source = "config/jjui" }

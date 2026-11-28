@@ -3,3 +3,4 @@ auto_env = true
 
 [env_sets]
 work-mac = ["dev", "infra", "ai", "personal"]
+personal-linux = ["ai"]
