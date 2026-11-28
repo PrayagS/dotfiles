@@ -10,5 +10,6 @@
 --smart-case
 # --text
 # --trim
+--no-messages
 --glob=!.git/**
 --glob=!.jj/**
