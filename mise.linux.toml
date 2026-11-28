@@ -51,7 +51,7 @@ PubkeyAuthentication yes
 "aur:1password-cli" = { os = "linux" }
 "pacman:cloudflare-warp-bin" = { os = "linux" }
 "pacman:discord" = { os = "linux" }
-"aur:ente-auth-desktop-bin" = { os = "linux" }
+"aur:ente-auth-bin" = { os = "linux" }
 "aur:google-chrome" = { os = "linux" }
 "aur:mullvad-vpn-bin" = { os = "linux" }
 "pacman:neovide" = { os = "linux" }
