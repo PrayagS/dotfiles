@@ -98,11 +98,10 @@ run = """
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 1. Symlink Firefox userChrome & user.js into the default profile
+# 1. Symlink Firefox chrome/ & user.js into the default profile
 profile_dir="$(bin/get-default-firefox-profile.sh)"
 if [[ -n "$profile_dir" && -d "$profile_dir" ]]; then
-  mkdir -p "$profile_dir/chrome"
-  ln -sfn "$PWD/firefox/chrome/"* "$profile_dir/chrome/"
+  ln -sfn "$PWD/firefox/chrome" "$profile_dir/chrome"
   ln -sfn "$PWD/firefox/user.js" "$profile_dir/user.js"
 fi
 
