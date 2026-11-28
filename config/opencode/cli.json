@@ -37,6 +37,9 @@
   "debug": {
     "turn_tokens": true
   },
+  "plugins": [
+    "./rex-agent-resume-opencode"
+  ],
   "prompt": {
     "image_preview": true
   },

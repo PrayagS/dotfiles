@@ -18,6 +18,7 @@
     "allow": [
       "Skill(yaml-reader)",
       "Bash(yq:*)",
+      "WebFetch(domain:istio.io)",
       "Bash(kubectl get:*)",
       "Bash(beans:*)",
       "Bash(gh pr view:*)",
@@ -119,5 +120,6 @@
   "teammateMode": "auto",
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "skipDangerousModePermissionPrompt": true
 }

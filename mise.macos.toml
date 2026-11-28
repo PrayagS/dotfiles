@@ -7,7 +7,8 @@
 "~/.config/skhd" = { source = "config/skhd" }
 "~/.config/yabai" = { source = "config/yabai" }
 "~/.config/borders" = { source = "config/borders" }
-"~/Library/Application Support/linearmouse/linearmouse.json" = { source = "config/linearmouse/linearmouse.json", mode = "copy", create_if_missing = true }
+# LinearMouse uses this path unless an Application Support config already exists.
+"~/.config/linearmouse/linearmouse.json/defaults" = { source = "config/linearmouse/linearmouse.json", merge = "missing", permissions = "0600" }
 
 [bootstrap.files."/etc/pam.d/sudo_local"]
 content = """

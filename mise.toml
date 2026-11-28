@@ -26,11 +26,11 @@
 "~/.config/ghostty" = { source = "config/ghostty" }
 "~/.config/zsh-patina/config.toml" = { source = "config/zsh-patina/config.toml" }
 
-# Seed writable settings without replacing local files or writing app state into the repo.
-"~/.gemini/antigravity-cli/settings.json" = { source = "config/antigravity-cli/settings.json", mode = "copy", permissions = "0600", create_if_missing = true }
-"~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", permissions = "0600", create_if_missing = true }
-"~/.codex/config.toml" = { source = "config/codex/config.toml", mode = "copy", permissions = "0600", create_if_missing = true }
-"~/.config/opencode/opencode.jsonc" = { source = "config/opencode/opencode.jsonc", mode = "copy", permissions = "0600", create_if_missing = true }
-"~/.config/opencode/cli.json" = { source = "config/opencode/cli.json", mode = "copy", permissions = "0600", create_if_missing = true }
-"~/.pi/agent/settings.json" = { source = "config/pi/settings.json", mode = "copy", permissions = "0600", create_if_missing = true }
-"~/.pi/agent/keybindings.json" = { source = "config/pi/keybindings.json", mode = "copy", permissions = "0600", create_if_missing = true }
+# Supply portable defaults without replacing app-owned values or arrays.
+"~/.gemini/antigravity-cli/settings.json/defaults" = { source = "config/antigravity-cli/settings.json", merge = "missing", permissions = "0600" }
+"~/.codex/config.toml/defaults" = { source = "config/codex/config.toml", merge = "missing", permissions = "0600" }
+
+# Link files whose settings are owned completely by this repo.
+"~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "symlink" }
+"~/.config/opencode/cli.json" = { source = "config/opencode/cli.json", mode = "symlink" }
+"~/.config/opencode/opencode.jsonc" = { source = "config/opencode/opencode.jsonc", mode = "symlink" }

@@ -59,6 +59,10 @@ allow_local_binding = true
 [sandbox_workspace_write]
 exclude_slash_tmp = false
 exclude_tmpdir_env_var = false
+writable_roots = [
+    "~/dev/go/**",
+    "~/Library/Caches/**"
+]
 network_access = true
 
 [tui]
@@ -74,4 +78,106 @@ terminal_title = [
     "task-progress",
 ]
 theme = "gruvbox-dark"
+pet = "custom:thumbcat"
 status_line_use_colors = true
+
+[desktop]
+ambient-suggestions-enabled = false
+appearanceTheme = "system"
+appearanceLightCodeThemeId = "codex"
+appearanceDarkCodeThemeId = "codex"
+sansFontSize = 14
+usePointerCursors = true
+mac-menu-bar-enabled = false
+reviewDelivery = "detached"
+preventSleepWhileRunning = true
+keepRemoteControlAwakeWhilePluggedIn = true
+hotkey-window-projectless-default-enabled = true
+notifications-turn-mode = "always"
+conversationDetailMode = "STEPS_PROSE"
+selected-avatar-id = "pet_6abbc669bc348191a1892caa1407e0ff"
+show-context-window-usage = true
+composerEnterBehavior = "cmdAlways"
+reduced-motion-preference = "off"
+dock-icon-preference = "app-default"
+appearanceDiffMarkerStyle = "color"
+followUpQueueMode = "steer"
+enabled-reasoning-efforts = ["low", "medium", "high", "xhigh", "ultra", "max"]
+show-ultra-in-model-picker-slider = false
+codeFontSize = 13
+realtimeVoiceScreenContextEnabled = true
+toys-confetti-enabled = true
+toys-audio-visualizer-enabled = true
+default-workspace-full-view = false
+defaultTerminalLocation = "right"
+composerPlainTextMode = true
+external-agent-import-sync-enabled = false
+avatar-overlay-pet-visible = false
+browser-show-full-url = true
+migratedFollowUpQueueToSteer = false
+
+[desktop.appearanceLightChromeTheme]
+accent = "#0169cc"
+accentSource = "chatgpt"
+contrast = 40
+ink = "#0d0d0d"
+opaqueWindows = true
+surface = "#ffffff"
+
+[desktop.appearanceLightChromeTheme.fonts]
+code = '"Maple Mono NF"'
+ui = '"Iosevka Aile"'
+
+[desktop.appearanceLightChromeTheme.semanticColors]
+diffAdded = "#00a240"
+diffRemoved = "#e02e2a"
+skill = "#751ed9"
+
+[desktop.appearanceDarkChromeTheme]
+accent = "#f077af"
+accentSource = "chatgpt"
+contrast = 50
+ink = "#fcfcfc"
+opaqueWindows = false
+surface = "#111111"
+
+[desktop.appearanceDarkChromeTheme.fonts]
+code = '"Maple Mono NF"'
+content = '"Iosevka Aile"'
+ui = '"Iosevka Aile"'
+
+[desktop.appearanceDarkChromeTheme.semanticColors]
+diffAdded = "#00a240"
+diffRemoved = "#e02e2a"
+skill = "#b06dff"
+
+[desktop.open-in-target-preferences]
+global = "fileManager"
+
+[mcp_servers.node_repl]
+command = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl"
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY"]
+startup_timeout_sec = 120.0
+
+[mcp_servers.node_repl.env]
+BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"
+BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
+BROWSER_USE_CODEX_APP_VERSION = "26.1103.60933"
+BROWSER_USE_TINYSKY_ENABLED = "1"
+CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+CODEX_HOME = "/Users/prayagmatic/.codex"
+NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
+NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
+NODE_REPL_NODE_MODULE_DIRS = "/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
+NODE_REPL_NODE_PATH = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node"
+NODE_REPL_TRUSTED_CODE_PATHS = "/Users/prayagmatic/.codex:/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/prayagmatic/.codex/plugins/cache/openai-bundled/browser/26.1103.60933/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+SKY_CUA_SERVICE_PATH = "/Users/prayagmatic/.codex/computer-use/Codex Computer Use.app"
+
+[mcp_servers.computer-use]
+command = "./Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"
+args = ["mcp"]
+cwd = "."
+enabled = false

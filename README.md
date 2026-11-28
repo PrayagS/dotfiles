@@ -39,13 +39,18 @@ mise bootstrap
 
 ### Local app settings
 
-The agent settings in `config/` are portable starting points. Bootstrap copies
-only missing files and leaves existing settings untouched. Credentials, account
-and project state, and machine-local integrations stay local. To share a change,
-review it and update the repo copy explicitly; to use an updated repo copy on an
-existing machine, merge the changes into the live file. Pi also references the
-separately maintained `~/dev/pi-config` checkout.
+Bootstrap fills missing keys from `config/` in the Antigravity CLI and Codex
+CLI settings. It leaves existing values, arrays, credentials, and machine-local
+state alone. Changes to these merged files aren't copied back to the repo.
 
-The `macos` module seeds LinearMouse at its current Application Support path.
-Its device rules use vendor and product identifiers, not hardware serial numbers.
-Zsh-patina uses a symlink; back up an existing file before replacing it.
+Zsh-patina, Claude Code, and both OpenCode settings files are symlinked. Mise
+refuses to replace existing regular files with links unless forced, so back up
+and review those files before switching.
+
+Pi's user profile is managed in [pi-config](https://github.com/PrayagS/pi-config).
+Run `mise -C ~/dev/pi-config bootstrap` to set it up after installing Pi.
+
+The `macos` module fills missing keys in `~/.config/linearmouse/linearmouse.json`,
+the file LinearMouse uses unless one already exists under `~/Library/Application
+Support/linearmouse/`. Bootstrap leaves existing device rules intact. The repo
+uses vendor and product identifiers, not hardware serial numbers.
