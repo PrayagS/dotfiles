@@ -215,8 +215,15 @@ run = """
 set -euo pipefail
 
 # 1. Symlink Firefox userChrome & user.js into the default profile
-profile_dir="$(bin/get-default-firefox-profile.sh)"
-if [[ -n "$profile_dir" && -d "$profile_dir" ]]; then
+profile="$(bin/get-default-firefox-profile.sh)"
+if [[ -n "$profile" && -d "$profile" ]]; then
+  # On macOS, the returned path is $FIREFOX_DIR/Profiles/$profile
+  # On Linux, it's $FIREFOX_DIR/$profile
+  if [[ "$OSTYPE" == "darwin"* ]]; then
+     profile_dir="$profile"
+  else
+     profile_dir="$profile"
+  fi
   mkdir -p "$profile_dir/chrome"
   ln -sfn "$PWD/firefox/chrome/"* "$profile_dir/chrome/"
   ln -sfn "$PWD/firefox/user.js" "$profile_dir/user.js"
