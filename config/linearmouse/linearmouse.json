@@ -1,0 +1,159 @@
+{
+  "$schema" : "https:\/\/schema.linearmouse.app\/0.13.0",
+  "schemes" : [
+    {
+      "buttons" : {
+        "autoScroll" : {
+          "enabled" : true,
+          "mode" : "hold",
+          "toggleActivation" : "longPress",
+          "trigger" : {
+            "button" : 2,
+            "command" : false,
+            "control" : false,
+            "option" : false,
+            "shift" : false
+          }
+        },
+        "mappings" : [
+          {
+            "outcomes" : {
+              "swipe" : {
+                "down" : "appExpose",
+                "left" : "missionControl.spaceLeft",
+                "right" : "missionControl.spaceRight",
+                "up" : "missionControl"
+              }
+            },
+            "trigger" : {
+              "input" : {
+                "button" : 4
+              }
+            }
+          }
+        ],
+        "universalBackForward" : true
+      },
+      "if" : {
+        "device" : {
+          "category" : "mouse"
+        }
+      },
+      "pointer" : {
+        "disableAcceleration" : true
+      },
+      "scrolling" : {
+        "acceleration" : {
+          "horizontal" : 1,
+          "vertical" : 2
+        },
+        "distance" : "auto",
+        "reverse" : {
+          "horizontal" : false,
+          "vertical" : true
+        },
+        "smoothed" : {
+          "enabled" : false
+        },
+        "speed" : {
+          "horizontal" : 0,
+          "vertical" : 8
+        }
+      }
+    },
+    {
+      "buttons" : {
+        "autoScroll" : {
+          "enabled" : true,
+          "mode" : "toggle",
+          "trigger" : {
+            "button" : 2,
+            "command" : false,
+            "control" : false,
+            "option" : false,
+            "shift" : false
+          }
+        }
+      },
+      "if" : {
+        "device" : {
+          "category" : "mouse",
+          "productID" : "0xb6",
+          "productName" : "Razer DeathAdder V3 Pro",
+          "vendorID" : "0x1532"
+        }
+      },
+      "pointer" : {
+        "acceleration" : "unset",
+        "disableAcceleration" : true,
+        "redirectsToScroll" : false,
+        "speed" : "unset"
+      },
+      "scrolling" : {
+        "reverse" : {
+          "vertical" : true
+        }
+      }
+    },
+    {
+      "buttons" : {
+        "autoScroll" : {
+          "enabled" : true,
+          "mode" : "toggle",
+          "reverse" : false,
+          "toggleActivation" : "shortPress",
+          "trigger" : {
+            "button" : 2
+          }
+        },
+        "universalBackForward" : true
+      },
+      "if" : {
+        "device" : {
+          "category" : "trackpad"
+        }
+      },
+      "pointer" : {
+        "acceleration" : "unset",
+        "disableAcceleration" : false,
+        "redirectsToScroll" : false,
+        "speed" : "unset"
+      },
+      "scrolling" : {
+        "acceleration" : {
+          "vertical" : 1
+        },
+        "distance" : {
+          "vertical" : "auto"
+        },
+        "reverse" : {
+          "vertical" : true
+        },
+        "smoothed" : {
+          "vertical" : {
+            "enabled" : false
+          }
+        },
+        "speed" : {
+          "vertical" : 0
+        }
+      }
+    },
+    {
+      "if" : {
+        "device" : {
+          "category" : "trackpad",
+          "productID" : "0x0",
+          "productName" : "Apple Internal Keyboard \/ Trackpad",
+          "vendorID" : "0x0"
+        }
+      },
+      "scrolling" : {
+        "reverse" : {
+          "horizontal" : false,
+          "vertical" : true
+        }
+      }
+    }
+  ]
+}

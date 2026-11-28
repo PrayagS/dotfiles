@@ -36,3 +36,16 @@ curl https://mise.jdx.dev/install.sh | sh
 # Bootstrap the environment
 mise bootstrap
 ```
+
+### Local app settings
+
+The agent settings in `config/` are portable starting points. Bootstrap copies
+only missing files and leaves existing settings untouched. Credentials, account
+and project state, and machine-local integrations stay local. To share a change,
+review it and update the repo copy explicitly; to use an updated repo copy on an
+existing machine, merge the changes into the live file. Pi also references the
+separately maintained `~/dev/pi-config` checkout.
+
+The `macos` module seeds LinearMouse at its current Application Support path.
+Its device rules use vendor and product identifiers, not hardware serial numbers.
+Zsh-patina uses a symlink; back up an existing file before replacing it.

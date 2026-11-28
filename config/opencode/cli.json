@@ -1,0 +1,49 @@
+{
+  "theme": {
+    "name": "system",
+    "mode": "system"
+  },
+  "animations": true,
+  "session": {
+    "sidebar": "auto",
+    "scrollbar": true,
+    "markdown": "rendered",
+    "grouping": "auto",
+    "verbosity": "medium",
+    "tps": true,
+    "new_location": "launch",
+    "permissions": "autoaccept",
+    "submit_scroll": "bottom",
+    "image_preview": true
+  },
+  "tabs": {
+    "layout": "horizontal",
+    "mode": "on",
+    "scope": "global",
+    "indicators": "status"
+  },
+  "diffs": {
+    "view": "unified",
+    "wrap": "word",
+    "tree": true,
+    "single": false
+  },
+  "attention": {
+    "enabled": true,
+    "volume": 1,
+    "notifications": true,
+    "sound": true
+  },
+  "debug": {
+    "turn_tokens": true
+  },
+  "prompt": {
+    "image_preview": true
+  },
+  "terminal": {
+    "copy": "select"
+  },
+  "scroll": {
+    "acceleration": false
+  }
+}

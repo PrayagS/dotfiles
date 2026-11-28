@@ -1,0 +1,77 @@
+model_reasoning_effort = "high"
+model_reasoning_summary = "auto"
+personality = "pragmatic"
+web_search = "indexed"
+project_root_markers = [".git", ".hg", ".sl", ".jj"]
+
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+sandbox_mode = "workspace-write"
+
+service_tier = "default"
+
+model = "gpt-6.1-sol"
+
+[agents]
+max_concurrent_threads_per_session = 8
+default_subagent_model = "gpt-5.6-luna"
+default_subagent_reasoning_effort = "low"
+
+[marketplaces.pstack-codex]
+source_type = "git"
+source = "https://github.com/ColdTbrew/pstack-codex.git"
+ref = "main"
+
+[plugins."gmail@openai-curated"]
+enabled = true
+
+[plugins."github@openai-curated"]
+enabled = true
+
+[features]
+hooks = true
+memories = true
+js_repl = false
+chronicle = false
+prevent_idle_sleep = true
+local_thread_store_compression = true
+
+[memories]
+generate_memories = true
+use_memories = true
+min_rate_limit_remaining_percent = 90
+consolidation_model = "gpt-5.6-luna"
+extract_model = "gpt-5.4-mini"
+disable_on_external_context = true
+
+[features.network_proxy]
+enabled = true
+allow_local_binding = true
+
+[features.network_proxy.domains]
+"api.openai.com" = "allow"
+"*.npmjs.org" = "allow"
+"*.pypi.org" = "allow"
+"*.github.com" = "allow"
+"raw.githubusercontent.com" = "allow"
+"*.golang.org" = "allow"
+
+[sandbox_workspace_write]
+exclude_slash_tmp = false
+exclude_tmpdir_env_var = false
+network_access = true
+
+[tui]
+notifications = true
+notification_condition = "always"
+vim_mode_default = true
+status_line = ["current-dir", "thread-title", "model-with-reasoning", "fast-mode", "context-used", "five-hour-limit", "weekly-limit", "permissions", "approval-mode"]
+terminal_title = [
+    "project",
+    "model",
+    "thread",
+    "status",
+    "task-progress",
+]
+theme = "gruvbox-dark"
+status_line_use_colors = true

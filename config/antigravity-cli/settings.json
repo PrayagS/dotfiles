@@ -1,0 +1,18 @@
+{
+  "agentMode": "accept-edits",
+  "allowNonWorkspaceAccess": true,
+  "altScreenMode": "always",
+  "editorMode": "vim",
+  "model": "Gemini 4 Neon (Medium)",
+  "notifications": true,
+  "pickerGrouping": "grouped",
+  "queuedMessages": "send-immediately",
+  "runningLightSpeed": "fast",
+  "statusLine": {
+    "type": "",
+    "command": "",
+    "enabled": true
+  },
+  "verbosity": "low",
+  "vimInsertFirst": true
+}

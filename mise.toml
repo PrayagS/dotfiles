@@ -24,3 +24,13 @@
 "~/.config/zed/keymap.json" = { source = "config/zed/keymap.json" }
 "~/.config/mise" = { source = "config/mise" }
 "~/.config/ghostty" = { source = "config/ghostty" }
+"~/.config/zsh-patina/config.toml" = { source = "config/zsh-patina/config.toml" }
+
+# Seed writable settings without replacing local files or writing app state into the repo.
+"~/.gemini/antigravity-cli/settings.json" = { source = "config/antigravity-cli/settings.json", mode = "copy", permissions = "0600", create_if_missing = true }
+"~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "copy", permissions = "0600", create_if_missing = true }
+"~/.codex/config.toml" = { source = "config/codex/config.toml", mode = "copy", permissions = "0600", create_if_missing = true }
+"~/.config/opencode/opencode.jsonc" = { source = "config/opencode/opencode.jsonc", mode = "copy", permissions = "0600", create_if_missing = true }
+"~/.config/opencode/cli.json" = { source = "config/opencode/cli.json", mode = "copy", permissions = "0600", create_if_missing = true }
+"~/.pi/agent/settings.json" = { source = "config/pi/settings.json", mode = "copy", permissions = "0600", create_if_missing = true }
+"~/.pi/agent/keybindings.json" = { source = "config/pi/keybindings.json", mode = "copy", permissions = "0600", create_if_missing = true }
