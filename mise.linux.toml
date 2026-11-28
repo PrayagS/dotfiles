@@ -3,6 +3,8 @@
 
 [dotfiles]
 "~/.local/share/fonts" = { source = "fonts" }
+"~/.mozilla/firefox/$(bash bin/get-default-firefox-profile.sh)/chrome" = { source = "firefox/chrome" }
+"~/.mozilla/firefox/$(bash bin/get-default-firefox-profile.sh)/user.js" = { source = "firefox/user.js" }
 
 [bootstrap.user]
 login_shell = "zsh"

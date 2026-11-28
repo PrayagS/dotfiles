@@ -1,6 +1,14 @@
 #!/bin/bash
 
-MACOS_FIREFOX_DIR="$HOME/Library/Application Support/Firefox"
+# Detect OS and set the profile directory
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    FIREFOX_DIR="$HOME/Library/Application Support/Firefox"
+elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
+    FIREFOX_DIR="$HOME/.mozilla/firefox"
+else
+    echo "Unsupported OS" >&2
+    exit 1
+fi
 
-rg --no-line-number 'Default=Profiles' "$MACOS_FIREFOX_DIR/profiles.ini" | \
+rg --no-line-number 'Default=Profiles' "$FIREFOX_DIR/profiles.ini" | \
     cut -d'/' -f2
