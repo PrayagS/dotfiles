@@ -132,6 +132,7 @@ DSDontWriteNetworkStores = true
 "brew:tree" = { os = "macos" }
 "brew:ttyd" = { os = "macos" }
 "brew:vale" = { os = "macos" }
+"brew:vivid" = { os = "macos" }
 "brew:watch" = { os = "macos" }
 "brew:weasyprint" = { os = "macos" }
 "brew:wget" = { os = "macos" }

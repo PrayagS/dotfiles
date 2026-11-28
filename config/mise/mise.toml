@@ -36,7 +36,6 @@ rust = "latest"
 "github:walles/moor" = "latest"
 "cargo:eza" = "latest"
 "cargo:csvlens" = "latest"
-"cargo:https://github.com/sharkdp/vivid" = "latest"
 "npm:@earendil-works/pi-coding-agent" = { version = "latest", bun_args = "--trust", auto_update = true }
 # Moved to core
 uv = "latest"

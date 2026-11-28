@@ -28,6 +28,7 @@ PubkeyAuthentication yes
 "pacman:gnupg" = { os = "linux" }
 "pacman:less" = { os = "linux" }
 "pacman:rsync" = { os = "linux" }
+"pacman:vivid" = { os = "linux" }
 "pacman:wget" = { os = "linux" }
 "pacman:wl-clipboard" = { os = "linux" }
 "pacman:zsh" = { os = "linux" }
