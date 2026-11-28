@@ -215,14 +215,11 @@ run = """
 set -euo pipefail
 
 # 1. Symlink Firefox userChrome & user.js into the default profile
-if [[ -f "$HOME/Library/Application Support/Firefox/profiles.ini" ]]; then
-  profile="$(bin/get-default-firefox-profile.sh)"
-  if [[ -n "$profile" ]]; then
-    profile_dir="$HOME/Library/Application Support/Firefox/Profiles/$profile"
-    mkdir -p "$profile_dir/chrome"
-    ln -sfn "$PWD/firefox/chrome/"* "$profile_dir/chrome/"
-    ln -sfn "$PWD/firefox/user.js" "$profile_dir/user.js"
-  fi
+profile_dir="$(bin/get-default-firefox-profile.sh)"
+if [[ -n "$profile_dir" && -d "$profile_dir" ]]; then
+  mkdir -p "$profile_dir/chrome"
+  ln -sfn "$PWD/firefox/chrome/"* "$profile_dir/chrome/"
+  ln -sfn "$PWD/firefox/user.js" "$profile_dir/user.js"
 fi
 
 # 2. Homebrew formulae with custom build flags / --HEAD, and third-party tap casks

@@ -3,8 +3,6 @@
 
 [dotfiles]
 "~/.local/share/fonts" = { source = "fonts" }
-"~/.config/mozilla/firefox/$(bash bin/get-default-firefox-profile.sh)/chrome" = { source = "firefox/chrome" }
-"~/.config/mozilla/firefox/$(bash bin/get-default-firefox-profile.sh)/user.js" = { source = "firefox/user.js" }
 
 [bootstrap.user]
 login_shell = "zsh"
@@ -95,24 +93,32 @@ port = 41641
 protocol = "udp"
 
 [tasks.bootstrap]
-description = "Run imperative Linux bootstrap steps (antidote, docker group, font cache)"
+description = "Run imperative Linux bootstrap steps (Firefox profile, antidote, docker group, font cache)"
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 1. Install antidote (zsh plugin manager) if missing
+# 1. Symlink Firefox userChrome & user.js into the default profile
+profile_dir="$(bin/get-default-firefox-profile.sh)"
+if [[ -n "$profile_dir" && -d "$profile_dir" ]]; then
+  mkdir -p "$profile_dir/chrome"
+  ln -sfn "$PWD/firefox/chrome/"* "$profile_dir/chrome/"
+  ln -sfn "$PWD/firefox/user.js" "$profile_dir/user.js"
+fi
+
+# 2. Install antidote (zsh plugin manager) if missing
 ANTIDOTE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.antidote"
 if [ ! -d "$ANTIDOTE_DIR" ]; then
   git clone --depth=1 https://github.com/mattmc3/antidote.git "$ANTIDOTE_DIR"
 fi
 
-# 2. Add current user to docker group if not already a member
+# 3. Add current user to docker group if not already a member
 if getent group docker >/dev/null 2>&1 && ! id -nG "$USER" | grep -qw docker; then
   sudo usermod -aG docker "$USER"
   echo "Added $USER to docker group (re-login required)"
 fi
 
-# 3. Refresh font cache
+# 4. Refresh font cache
 if command -v fc-cache >/dev/null 2>&1; then
   fc-cache -f
 fi
