@@ -46,9 +46,8 @@ _term_theme_apply() {
 	local theme=$1
 	[[ $theme == $_term_theme ]] && return
 	_term_theme=$theme
-	if [[ -z ${_term_theme_ls_colors[$theme]} ]]; then
-		# Call the binary directly: the mise shim costs ~400ms per exec
-		_term_theme_ls_colors[$theme]="$(~/.local/share/mise/installs/cargo-https-github-com-sharkdp-vivid/latest/bin/vivid generate ${_term_theme_vivid[$theme]})"
+	if [[ -z ${_term_theme_ls_colors[$theme]} ]] && (( $+commands[vivid] )); then
+		_term_theme_ls_colors[$theme]="$(vivid generate ${_term_theme_vivid[$theme]})"
 	fi
 	export LS_COLORS=${_term_theme_ls_colors[$theme]}
 	zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
