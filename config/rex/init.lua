@@ -314,7 +314,7 @@ rex.set("resume.trust.jjui", { command = { "jjui" } })
 
 -- >>> rex-agent-resume
 -- Starts the rex-agent-resume watcher whenever the server loads this file.
-dofile("/Users/prayagmatic/.local/share/rex-agent-resume/plugin.lua")
+pcall(dofile, os.getenv("HOME") .. "/.local/share/rex-agent-resume/plugin.lua")
 -- <<< rex-agent-resume
 
 require("plannotator.annotate").setup({})

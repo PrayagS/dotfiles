@@ -107,21 +107,25 @@ local function format_directory(path)
 		table.insert(parts, part)
 	end
 
-	-- Check for /Users/prayagmatic/ pattern
-	if #parts >= 2 and parts[1] == "Users" and parts[2] == "prayagmatic" then
-		-- Remove Users/prayagmatic and replace with ~
-		table.remove(parts, 1)
-		table.remove(parts, 1)
-		-- Format remaining path
-		if #parts <= 2 then
-			return "~/" .. table.concat(parts, "/")
+	-- Replace $HOME prefix with ~
+	local home = os.getenv("HOME")
+	if home and (path == home or path:sub(1, #home + 1) == home .. "/") then
+		local rel = path:sub(#home + 2)
+		local rel_parts = {}
+		for part in rel:gmatch("[^/\\]+") do
+			table.insert(rel_parts, part)
+		end
+		if #rel_parts == 0 then
+			return "~"
+		elseif #rel_parts <= 2 then
+			return "~/" .. table.concat(rel_parts, "/")
 		else
 			local formatted = { "~" }
-			for i = 1, #parts - 2 do
-				table.insert(formatted, parts[i]:sub(1, 1))
+			for i = 1, #rel_parts - 2 do
+				table.insert(formatted, rel_parts[i]:sub(1, 1))
 			end
-			table.insert(formatted, parts[#parts - 1])
-			table.insert(formatted, parts[#parts])
+			table.insert(formatted, rel_parts[#rel_parts - 1])
+			table.insert(formatted, rel_parts[#rel_parts])
 			return table.concat(formatted, "/")
 		end
 	end
@@ -224,7 +228,7 @@ wezterm.on("trigger-vim-with-scrollback", function(window, pane)
 	-- Open a new window running vim and tell it to open the file
 	window:perform_action(
 		act.SpawnCommandInNewTab({
-			args = { "/Users/prayagmatic/.config/zsh/zinit/polaris/bin/nvim", name },
+			args = { os.getenv("HOME") .. "/.local/share/mise/shims/nvim", name },
 		}),
 		pane
 	)

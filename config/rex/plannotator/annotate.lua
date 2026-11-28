@@ -21,7 +21,7 @@ local M = {}
 
 -- The plannotator-tui that wrote this file. Rex runs actions with a bare PATH, so the path is
 -- absolute.
-M.bin = "/Users/prayagmatic/.local/share/mise/installs/github-plannotator-plannotator-tui/latest/plannotator-tui"
+M.bin = os.getenv("HOME") .. "/.local/share/mise/installs/github-plannotator-plannotator-tui/latest/plannotator-tui"
 
 -- Keys bound unless setup says otherwise. Rex for Mac binds none of them by default.
 M.keys = {
