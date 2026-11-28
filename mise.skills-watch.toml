@@ -1,0 +1,12 @@
+# Opt-in login service. Capture global skills changes locally without committing or pushing.
+[tools]
+node = "lts"
+watchexec = "latest"
+
+[bootstrap.services.skills-watch]
+description = "Capture changes to global skills into dotfiles"
+scope = "user"
+command = "~/.local/bin/mise -E skills-watch run skills:watch"
+working_directory = "~/dev/dotfiles"
+requires_tools = true
+environment = { SKILLS_SYNC_LOG = "1", SKILLS_SYNC_APPLY = "1" }

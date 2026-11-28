@@ -34,3 +34,43 @@
 "~/.claude/settings.json" = { source = "config/claude/settings.json", mode = "symlink" }
 "~/.config/opencode/cli.json" = { source = "config/opencode/cli.json", mode = "symlink" }
 "~/.config/opencode/opencode.jsonc" = { source = "config/opencode/opencode.jsonc", mode = "symlink" }
+
+[tasks."skills:sync"]
+description = "Report or capture observed changes to the global skills lockfile"
+run = "node scripts/skills-sync.mjs"
+
+[tasks."skills:capture"]
+description = "Capture observed global skills changes into config/skills/skills.json"
+run = "node scripts/skills-sync.mjs --apply"
+
+[tasks."skills:reset-baseline"]
+description = "Accept the current live lockfile and repo manifest without copying either"
+run = "node scripts/skills-sync.mjs --reset-baseline"
+
+[tasks."skills:watch"]
+description = "Watch the global skills lockfile for skill additions and removals"
+run = '''
+set -eu
+state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
+if [ "${SKILLS_SYNC_LOG:-0}" = 1 ]; then
+  umask 077
+  log_dir="$state_home/dotfiles"
+  mkdir -p "$log_dir"
+  exec >> "$log_dir/skills-watch.log" 2>&1
+fi
+if [ -n "${XDG_STATE_HOME:-}" ] || [ -e "$state_home/skills/.skill-lock.json" ]; then
+  watch_dir="$state_home/skills"
+  filter="/skills/.skill-lock.json"
+elif [ -e "$HOME/.agents/.skill-lock.json" ]; then
+  watch_dir="$HOME/.agents"
+  filter="/.agents/.skill-lock.json"
+else
+  watch_dir="$state_home/skills"
+  filter="/skills/.skill-lock.json"
+fi
+mkdir -p "$watch_dir"
+mise_bin=$(command -v mise || printf '%s\n' "$HOME/.local/bin/mise")
+exec "$mise_bin" watch --project-origin "$HOME" --no-discover-ignore \
+  --watch-non-recursive "$watch_dir" --filter "$filter" \
+  --debounce 250ms --on-busy-update queue skills:sync
+'''

@@ -1,0 +1,47 @@
+{
+  "agents": [
+    "amp",
+    "claude-code",
+    "cline",
+    "codex",
+    "cursor",
+    "droid",
+    "fx",
+    "gemini-cli",
+    "github-copilot",
+    "hermes-agent",
+    "kilo",
+    "kimi-code-cli",
+    "opencode",
+    "pi",
+    "warp",
+    "zed"
+  ],
+  "skills": {
+    "ast-grep/agent-skill": [
+      "ast-grep"
+    ],
+    "humanlayer/skills": [
+      "show-me"
+    ],
+    "kepano/obsidian-skills": [
+      "json-canvas"
+    ],
+    "kitlangton/scrawl": [
+      "scrawl"
+    ],
+    "mattpocock/skills": [
+      "codebase-design",
+      "diagnosing-bugs",
+      "grill-me",
+      "grill-with-docs",
+      "grilling",
+      "writing-for-agents"
+    ],
+    "obsidianmd/obsidian-skills": [
+      "obsidian-bases",
+      "obsidian-cli",
+      "obsidian-markdown"
+    ]
+  }
+}

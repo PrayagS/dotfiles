@@ -54,3 +54,29 @@ The `macos` module fills missing keys in `~/.config/linearmouse/linearmouse.json
 the file LinearMouse uses unless one already exists under `~/Library/Application
 Support/linearmouse/`. Bootstrap leaves existing device rules intact. The repo
 uses vendor and product identifiers, not hardware serial numbers.
+
+### Watch global skills
+
+`skills` CLI owns its live lockfile (`~/.local/state/skills/.skill-lock.json`).
+Portable remote skills are tracked declaratively in `config/skills/skills.json`
+without symlinking the lockfile or capturing `updatedAt`/hash churn.
+
+Start a report-only watcher:
+
+```sh
+mise -E skills-watch run skills:watch
+```
+
+The first run records a local baseline without inferring deletions. Later runs
+report skill additions, removals, and source changes; run `mise run skills:capture`
+to write them to `config/skills/skills.json` (or `mise run skills:reset-baseline`
+if the manifest was edited independently).
+
+To capture changes automatically via an opt-in login service (updating the
+working copy only, never committing or pushing):
+
+```sh
+mise -E skills-watch bootstrap --only tools,services
+```
+
+Its log is under `${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/skills-watch.log`.
