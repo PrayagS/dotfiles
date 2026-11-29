@@ -47,3 +47,6 @@ enabled = false # It only syncs aliases as of writing.
 name = "gruvbox"
 debug = false
 max_depth = 10
+
+[ui]
+columns = ["exit", "duration", "time", "host", "command"]
