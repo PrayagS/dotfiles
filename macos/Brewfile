@@ -169,6 +169,8 @@ brew "tree"
 brew "ttyd"
 # Syntax-aware linter for prose
 brew "vale"
+# Generator for LS_COLORS with support for multiple color themes
+brew "vivid"
 # Executes a program periodically, showing output fullscreen
 brew "watch"
 # Convert HTML to PDF
