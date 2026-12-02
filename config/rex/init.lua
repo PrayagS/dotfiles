@@ -333,3 +333,14 @@ pcall(dofile, os.getenv("HOME") .. "/.local/share/rex-agent-resume/plugin.lua")
 -- <<< rex-agent-resume
 
 require("plannotator.annotate").setup({})
+
+-- rex-grapple: viewport hints, 2-char leap, and fzf fuzzy extraction.
+pcall(function()
+	dofile(os.getenv("HOME") .. "/dev/rex-grapple/lua/rex-grapple/init.lua").setup({
+		keys = {
+			hints = "ctrl+a>space",
+			leap = "ctrl+a>f",
+			extract = "ctrl+a>tab",
+		},
+	})
+end)
